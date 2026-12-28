@@ -11,6 +11,7 @@ const updateAppointmentSchema = z.object({
     .optional(),
   appointment_time: z.string().trim().min(2).optional(),
   reason: z.string().trim().min(3).optional(),
+  priority: z.enum(["normal", "emergency"]).optional(),
   status: z
     .enum(["scheduled", "checked_in", "in_progress", "completed", "cancelled"])
     .optional(),
@@ -96,10 +97,11 @@ export async function PATCH(
          appointment_date = COALESCE($3, appointment_date),
          appointment_time = COALESCE($4, appointment_time),
          reason = COALESCE($5, reason),
-         status = COALESCE($6, status),
-         reception_notes = COALESCE($7, reception_notes),
+         priority = COALESCE($6, priority),
+         status = COALESCE($7, status),
+         reception_notes = COALESCE($8, reception_notes),
          updated_at = NOW()
-     WHERE id = $8
+     WHERE id = $9
      RETURNING *, TO_CHAR(appointment_date, 'YYYY-MM-DD') AS appointment_date`,
     [
       d.doctor_id !== undefined,
@@ -107,6 +109,7 @@ export async function PATCH(
       d.appointment_date ?? null,
       d.appointment_time ?? null,
       d.reason ?? null,
+      d.priority ?? null,
       d.status ?? null,
       d.reception_notes ?? null,
       aptId,

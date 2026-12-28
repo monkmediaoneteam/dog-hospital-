@@ -22,7 +22,7 @@ export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const { session, errorResponse } = await requireAuth(["reception", "doctor"]);
+  const { session, errorResponse } = await requireAuth(["reception", "doctor", "client"]);
   if (errorResponse || !session) return errorResponse ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await context.params;
@@ -41,6 +41,41 @@ export async function PATCH(
   }
 
   const d = parsed.data;
+
+  // Clients can update their own pet's basic details & photo_url
+  if (session.role === "client") {
+    const res = await query(
+      `UPDATE pets
+       SET name = COALESCE($1, name),
+           breed = COALESCE($2, breed),
+           age_years = COALESCE($3, age_years),
+           age_months = COALESCE($4, age_months),
+           gender = COALESCE($5, gender),
+           weight_kg = COALESCE($6, weight_kg),
+           allergies = COALESCE($7, allergies),
+           photo_url = COALESCE($8, photo_url),
+           updated_at = NOW()
+       WHERE id = $9 AND client_id = $10
+       RETURNING *`,
+      [
+        d.name ?? null,
+        d.breed ?? null,
+        d.age_years ?? null,
+        d.age_months ?? null,
+        d.gender ?? null,
+        d.weight_kg ?? null,
+        d.allergies ?? null,
+        d.photo_url ?? null,
+        petId,
+        session.clientId,
+      ]
+    );
+    if (!res.rows[0]) {
+      return NextResponse.json({ error: "Pet not found" }, { status: 404 });
+    }
+    await touchSync();
+    return NextResponse.json({ pet: res.rows[0] });
+  }
 
   // Doctors only update medical_history & allergies; Receptionists can update all pet profile fields
   if (session.role === "doctor") {
@@ -138,4 +173,38 @@ export async function PATCH(
 
   await touchSync();
   return NextResponse.json({ pet: res.rows[0] });
+}
+
+export async function DELETE(
+  _req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const { session, errorResponse } = await requireAuth(["reception", "client"]);
+  if (errorResponse || !session) {
+    return (
+      errorResponse ??
+      NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    );
+  }
+
+  const { id } = await context.params;
+  const petId = Number(id);
+  if (!Number.isInteger(petId)) {
+    return NextResponse.json({ error: "Invalid pet ID" }, { status: 400 });
+  }
+
+  const res =
+    session.role === "client"
+      ? await query(
+          "DELETE FROM pets WHERE id = $1 AND client_id = $2 RETURNING id",
+          [petId, session.clientId]
+        )
+      : await query("DELETE FROM pets WHERE id = $1 RETURNING id", [petId]);
+
+  if (!res.rows[0]) {
+    return NextResponse.json({ error: "Pet not found" }, { status: 404 });
+  }
+
+  await touchSync();
+  return NextResponse.json({ deleted: true, id: petId });
 }

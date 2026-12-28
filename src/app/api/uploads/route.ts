@@ -8,7 +8,7 @@ const DOG_EXTS = new Set([".png", ".jpg", ".jpeg", ".webp", ".svg"]);
 const REPORT_EXTS = new Set([".pdf", ".png", ".jpg", ".jpeg", ".txt", ".csv", ".doc", ".docx"]);
 
 export async function POST(req: NextRequest) {
-  const { session, errorResponse } = await requireAuth(["reception", "doctor"]);
+  const { session, errorResponse } = await requireAuth(["reception", "doctor", "client"]);
   if (errorResponse || !session) return errorResponse ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   try {

@@ -15,7 +15,7 @@ function getConnectionConfig() {
     port: Number(process.env.PGPORT || 5432),
     user: process.env.PGUSER || "postgres",
     password: process.env.PGPASSWORD || "61204",
-    database: process.env.PGDATABASE || "dog_hospital",
+    database: process.env.PGDATABASE || "dhruv_pet_hospital",
   };
 }
 

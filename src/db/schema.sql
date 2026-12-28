@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS users (
   id SERIAL PRIMARY KEY,
   email VARCHAR(255) UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
-  role VARCHAR(20) NOT NULL CHECK (role IN ('client', 'reception', 'doctor')),
+  role VARCHAR(20) NOT NULL CHECK (role IN ('client', 'reception', 'doctor', 'medical_store')),
   full_name VARCHAR(255) NOT NULL,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -131,4 +131,47 @@ CREATE INDEX IF NOT EXISTS idx_reports_pet ON medical_reports(pet_id);
 
 -- Shared patient record extensions (idempotent)
 ALTER TABLE clients ADD COLUMN IF NOT EXISTS registration_type VARCHAR(20) NOT NULL DEFAULT 'online';
+ALTER TABLE clients ADD COLUMN IF NOT EXISTS membership_tier VARCHAR(30) NOT NULL DEFAULT 'Standard Care';
+ALTER TABLE clients ADD COLUMN IF NOT EXISTS membership_status VARCHAR(20) NOT NULL DEFAULT 'Active';
+ALTER TABLE prescriptions ADD COLUMN IF NOT EXISTS medical_store_status VARCHAR(20) NOT NULL DEFAULT 'pending';
+ALTER TABLE prescriptions ADD COLUMN IF NOT EXISTS dispensed_at TIMESTAMPTZ;
+
+CREATE TABLE IF NOT EXISTS reception_alerts (
+  id SERIAL PRIMARY KEY,
+  doctor_id INTEGER REFERENCES doctors(id) ON DELETE SET NULL,
+  doctor_name VARCHAR(255) NOT NULL,
+  message TEXT NOT NULL DEFAULT 'Doctor needs assistance at the consultation room.',
+  status VARCHAR(20) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'acknowledged')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  acknowledged_at TIMESTAMPTZ
+);
+
+-- Emergency Triage & IPD Ward Tracker
+ALTER TABLE appointments ADD COLUMN IF NOT EXISTS priority VARCHAR(20) NOT NULL DEFAULT 'normal';
+
+CREATE TABLE IF NOT EXISTS ipd_admissions (
+  id SERIAL PRIMARY KEY,
+  pet_id INTEGER NOT NULL REFERENCES pets(id) ON DELETE CASCADE,
+  client_id INTEGER NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+  doctor_id INTEGER REFERENCES doctors(id) ON DELETE SET NULL,
+  cage_number VARCHAR(32) NOT NULL,
+  admission_reason TEXT NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'admitted' CHECK (status IN ('admitted', 'discharged')),
+  admitted_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  discharged_at TIMESTAMPTZ,
+  discharge_summary TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS ipd_vitals (
+  id SERIAL PRIMARY KEY,
+  admission_id INTEGER NOT NULL REFERENCES ipd_admissions(id) ON DELETE CASCADE,
+  temperature_f VARCHAR(20) NOT NULL DEFAULT '',
+  heart_rate_bpm VARCHAR(20) NOT NULL DEFAULT '',
+  iv_drip_status VARCHAR(120) NOT NULL DEFAULT '',
+  appetite_notes VARCHAR(120) NOT NULL DEFAULT '',
+  vitals_notes TEXT NOT NULL DEFAULT '',
+  recorded_by VARCHAR(120) NOT NULL DEFAULT '',
+  recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+ALTER TABLE clients ADD COLUMN IF NOT EXISTS membership_joined_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
 ALTER TABLE pets ADD COLUMN IF NOT EXISTS problem_complaint TEXT NOT NULL DEFAULT '';

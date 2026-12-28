@@ -6,11 +6,25 @@ import { seedDatabase } from "./seed";
 let initPromise: Promise<void> | null = null;
 
 async function createDatabaseIfMissing() {
-  const host = process.env.PGHOST || "127.0.0.1";
-  const port = Number(process.env.PGPORT || 5432);
-  const user = process.env.PGUSER || "postgres";
-  const password = process.env.PGPASSWORD || "61204";
-  const targetDb = process.env.PGDATABASE || "dog_hospital";
+  let host = process.env.PGHOST || "127.0.0.1";
+  let port = Number(process.env.PGPORT || 5432);
+  let user = process.env.PGUSER || "postgres";
+  let password = process.env.PGPASSWORD || "61204";
+  let targetDb = process.env.PGDATABASE || "dhruv_pet_hospital";
+
+  if (process.env.DATABASE_URL) {
+    try {
+      const url = new URL(process.env.DATABASE_URL);
+      host = url.hostname || host;
+      port = Number(url.port || port);
+      user = decodeURIComponent(url.username || user);
+      password = decodeURIComponent(url.password || password);
+      const dbFromPath = url.pathname.replace(/^\//, "");
+      if (dbFromPath) targetDb = dbFromPath;
+    } catch {
+      // fall back to PG* env vars
+    }
+  }
 
   const adminPool = new Pool({
     host,
@@ -35,9 +49,7 @@ async function createDatabaseIfMissing() {
 }
 
 export async function runDbInit(pool: Pool): Promise<void> {
-  if (!process.env.DATABASE_URL) {
-    await createDatabaseIfMissing();
-  }
+  await createDatabaseIfMissing();
   const schemaPath = path.join(process.cwd(), "src", "db", "schema.sql");
   const sql = fs.readFileSync(schemaPath, "utf8");
   await pool.query(sql);

@@ -9,7 +9,7 @@ import type { SessionUser, UserRole } from "@/lib/types";
 const loginSchema = z.object({
   identifier: z.string().trim().min(1, "Email or Client ID is required"),
   password: z.string().min(1, "Password is required"),
-  expectedRole: z.enum(["client", "reception", "doctor"]).optional(),
+  expectedRole: z.enum(["client", "reception", "doctor", "medical_store"]).optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -112,9 +112,11 @@ export async function POST(req: NextRequest) {
     }
 
     const token = await signSession(sessionUser);
+    const redirectPath =
+      userRow.role === "medical_store" ? "/medical-store" : `/${userRow.role}`;
     const response = NextResponse.json({
       user: sessionUser,
-      redirectTo: `/${userRow.role}`,
+      redirectTo: redirectPath,
     });
 
     response.cookies.set(SESSION_COOKIE_NAME, token, {

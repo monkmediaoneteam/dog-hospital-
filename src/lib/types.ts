@@ -1,4 +1,4 @@
-export type UserRole = "client" | "reception" | "doctor";
+export type UserRole = "client" | "reception" | "doctor" | "medical_store";
 
 export type AppointmentStatus =
   | "scheduled"
@@ -28,6 +28,9 @@ export interface ClientRecord {
   address: string;
   emergency_contact: string;
   registration_type?: "online" | "walk_in";
+  membership_tier?: string;
+  membership_status?: string;
+  membership_joined_at?: string;
   created_at: string;
   updated_at: string;
   pets?: PetRecord[];
@@ -79,6 +82,7 @@ export interface AppointmentRecord {
   appointment_date: string;
   appointment_time: string;
   reason: string;
+  priority?: "normal" | "emergency";
   status: AppointmentStatus;
   reception_notes?: string;
   created_by_role: string;
@@ -120,6 +124,8 @@ export interface PrescriptionRecord {
   treatment_notes?: string; // Omitted for client role
   client_guidance: string;
   is_visible_to_client: boolean;
+  medical_store_status?: "pending" | "done";
+  dispensed_at?: string | null;
   created_at: string;
   pet_name?: string;
   doctor_name?: string;
@@ -143,4 +149,37 @@ export interface MedicalReportRecord {
   uploaded_at: string;
   pet_name?: string;
   doctor_name?: string;
+}
+
+export interface IpdVitalRecord {
+  id: number;
+  admission_id: number;
+  temperature_f: string;
+  heart_rate_bpm: string;
+  iv_drip_status: string;
+  appetite_notes: string;
+  vitals_notes: string;
+  recorded_by: string;
+  recorded_at: string;
+}
+
+export interface IpdAdmissionRecord {
+  id: number;
+  pet_id: number;
+  client_id: number;
+  doctor_id: number | null;
+  cage_number: string;
+  admission_reason: string;
+  status: "admitted" | "discharged";
+  admitted_at: string;
+  discharged_at: string | null;
+  discharge_summary: string;
+  pet_name?: string;
+  pet_breed?: string;
+  pet_photo?: string;
+  client_name?: string;
+  client_code?: string;
+  client_phone?: string;
+  doctor_name?: string;
+  vitals: IpdVitalRecord[];
 }

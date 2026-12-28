@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
+  BellRing,
   CalendarCheck,
   CalendarPlus,
   Dog,
@@ -13,11 +14,18 @@ import {
   Upload,
   UserPlus,
   Users,
+  Volume2,
 } from "lucide-react";
 import { DashboardShell, type NavItem } from "@/components/DashboardShell";
 import { StatusBadge } from "@/components/StatusBadge";
 import { StatusBarChart } from "@/components/MiniChart";
 import { useLiveSync } from "@/hooks/useLiveSync";
+import {
+  isAlertAudioUnlocked,
+  startRingtoneLoop,
+  stopRingtoneLoop,
+  unlockAlertAudio,
+} from "@/lib/ringtone";
 import type {
   AppointmentRecord,
   AppointmentStatus,
@@ -92,6 +100,7 @@ export function ReceptionDashboard({ user }: { user: SessionUser }) {
     appointment_date: new Date().toISOString().slice(0, 10),
     appointment_time: "10:30 AM",
     reason: "",
+    priority: "normal" as "normal" | "emergency",
     reception_notes: "",
   });
 
@@ -110,10 +119,95 @@ export function ReceptionDashboard({ user }: { user: SessionUser }) {
   const [editingDoctor, setEditingDoctor] = useState<DoctorRecord | null>(null);
 
   const [toast, setToast] = useState("");
+  const [activeAlert, setActiveAlert] = useState<{
+    id: number;
+    doctor_name: string;
+    message: string;
+    created_at: string;
+  } | null>(null);
+  const [audioUnlocked, setAudioUnlocked] = useState(false);
 
   const showToast = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(""), 4000);
+  };
+
+  // Unlock browser audio on first user interaction or explicit Enable button
+  useEffect(() => {
+    const tryUnlock = async () => {
+      const ok = await unlockAlertAudio();
+      if (ok) {
+        setAudioUnlocked(true);
+      }
+    };
+    window.addEventListener("pointerdown", tryUnlock, { once: true });
+    window.addEventListener("keydown", tryUnlock, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", tryUnlock);
+      window.removeEventListener("keydown", tryUnlock);
+      stopRingtoneLoop();
+    };
+  }, []);
+
+  // Listen for real-time Doctor -> Reception alerts via SSE + fallback polling
+  useEffect(() => {
+    const es = new EventSource("/api/reception-alerts/stream");
+    es.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data.type === "alert" && data.alert) {
+          setActiveAlert(data.alert);
+          startRingtoneLoop().then((ok) => {
+            if (ok) setAudioUnlocked(true);
+          });
+        } else if (data.type === "acknowledged") {
+          stopRingtoneLoop();
+          setActiveAlert(null);
+        }
+      } catch {
+        // ignore malformed keepalive
+      }
+    };
+
+    const pollInterval = setInterval(async () => {
+      try {
+        const res = await fetch("/api/reception-alerts", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const latest = data.alerts?.[0];
+        if (latest) {
+          setActiveAlert((prev) => {
+            if (!prev || prev.id !== latest.id) {
+              startRingtoneLoop().then((ok) => {
+                if (ok) setAudioUnlocked(true);
+              });
+            }
+            return latest;
+          });
+        } else {
+          stopRingtoneLoop();
+          setActiveAlert(null);
+        }
+      } catch {
+        // ignore transient poll error
+      }
+    }, 3000);
+
+    return () => {
+      es.close();
+      clearInterval(pollInterval);
+    };
+  }, []);
+
+  const handleAcknowledgeAlert = async () => {
+    stopRingtoneLoop();
+    const alertId = activeAlert?.id;
+    setActiveAlert(null);
+    await fetch("/api/reception-alerts", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ alertId }),
+    });
   };
 
   const loadData = useCallback(async (silent = false) => {
@@ -351,6 +445,7 @@ export function ReceptionDashboard({ user }: { user: SessionUser }) {
         appointment_date: newApt.appointment_date,
         appointment_time: newApt.appointment_time,
         reason: newApt.reason,
+        priority: newApt.priority,
         reception_notes: newApt.reception_notes,
       }),
     });
@@ -366,6 +461,7 @@ export function ReceptionDashboard({ user }: { user: SessionUser }) {
       appointment_date: todayStr,
       appointment_time: "10:30 AM",
       reason: "",
+      priority: "normal",
       reception_notes: "",
     });
     showToast(`Appointment ${data.appointment.appointment_code} registered.`);
@@ -468,6 +564,34 @@ export function ReceptionDashboard({ user }: { user: SessionUser }) {
       onRefresh={() => loadData()}
       isRefreshing={refreshing}
     >
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs">
+        <div className="flex items-center gap-2 text-slate-600">
+          <BellRing className="h-4 w-4 text-indigo-600" />
+          <span>
+            Doctor Call Alert System:{" "}
+            <strong className={audioUnlocked || isAlertAudioUnlocked() ? "text-emerald-700" : "text-amber-700"}>
+              {audioUnlocked || isAlertAudioUnlocked()
+                ? "Alert Sound Active ✓"
+                : "Click to Enable Alert Sound"}
+            </strong>
+          </span>
+        </div>
+        {!(audioUnlocked || isAlertAudioUnlocked()) && (
+          <button
+            type="button"
+            onClick={async () => {
+              const ok = await unlockAlertAudio();
+              setAudioUnlocked(ok);
+              if (ok) showToast("Reception alert ringtone enabled!");
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-700"
+          >
+            <Volume2 className="h-3.5 w-3.5" />
+            Enable Alert Sound
+          </button>
+        )}
+      </div>
+
       {toast && (
         <div className="mb-4 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs font-semibold text-indigo-800">
           {toast}
@@ -676,20 +800,44 @@ export function ReceptionDashboard({ user }: { user: SessionUser }) {
                       </div>
                     </div>
 
-                    <div className="sm:col-span-2">
-                      <label className="block text-xs font-semibold text-slate-600">
-                        Reason for Visit
-                      </label>
-                      <input
-                        type="text"
-                        value={newApt.reason}
-                        onChange={(e) =>
-                          setNewApt({ ...newApt, reason: e.target.value })
-                        }
-                        placeholder="Consultation, vaccination, skin check..."
-                        required
-                        className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                      />
+                    <div className="grid gap-3 sm:col-span-2 sm:grid-cols-3">
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs font-semibold text-slate-600">
+                          Reason for Visit
+                        </label>
+                        <input
+                          type="text"
+                          value={newApt.reason}
+                          onChange={(e) =>
+                            setNewApt({ ...newApt, reason: e.target.value })
+                          }
+                          placeholder="Consultation, vaccination, skin check..."
+                          required
+                          className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-600">
+                          Triage Priority
+                        </label>
+                        <select
+                          value={newApt.priority}
+                          onChange={(e) =>
+                            setNewApt({
+                              ...newApt,
+                              priority: e.target.value as "normal" | "emergency",
+                            })
+                          }
+                          className={`mt-1 w-full rounded-xl border px-3 py-2 text-sm font-semibold ${
+                            newApt.priority === "emergency"
+                              ? "border-rose-400 bg-rose-50 text-rose-700"
+                              : "border-slate-300"
+                          }`}
+                        >
+                          <option value="normal">Normal</option>
+                          <option value="emergency">🚨 Emergency</option>
+                        </select>
+                      </div>
                     </div>
 
                     <div className="sm:col-span-2">
@@ -760,9 +908,21 @@ export function ReceptionDashboard({ user }: { user: SessionUser }) {
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {filteredApts.map((a) => (
-                      <tr key={a.id} className="hover:bg-slate-50/70">
+                      <tr
+                        key={a.id}
+                        className={
+                          a.priority === "emergency"
+                            ? "bg-rose-50/70 hover:bg-rose-50"
+                            : "hover:bg-slate-50/70"
+                        }
+                      >
                         <td className="py-3 font-mono font-bold text-slate-700">
-                          {a.appointment_code}
+                          <div>{a.appointment_code}</div>
+                          {a.priority === "emergency" && (
+                            <span className="mt-1 inline-block rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-extrabold text-white">
+                              EMERGENCY
+                            </span>
+                          )}
                         </td>
                         <td className="py-3">
                           <p className="font-semibold text-slate-900">
@@ -1258,6 +1418,52 @@ export function ReceptionDashboard({ user }: { user: SessionUser }) {
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {/* DOCTOR CALL ALERT POPUP MODAL */}
+      {activeAlert && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md animate-pulse-once rounded-3xl border-2 border-amber-400 bg-white p-6 text-center shadow-2xl">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+              <BellRing className="h-8 w-8 animate-bounce" />
+            </div>
+            <p className="mt-4 text-xs font-extrabold uppercase tracking-widest text-amber-600">
+              Incoming Doctor Alert
+            </p>
+            <h3 className="mt-1 text-xl font-extrabold text-slate-900">
+              Doctor Needs Assistance
+            </h3>
+            <p className="mt-2 text-sm font-medium text-slate-700">
+              {activeAlert.message}
+            </p>
+            <p className="mt-1 text-xs text-slate-400">
+              Called by {activeAlert.doctor_name} •{" "}
+              {new Date(activeAlert.created_at).toLocaleTimeString()}
+            </p>
+            <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
+              <button
+                type="button"
+                onClick={handleAcknowledgeAlert}
+                className="w-full rounded-xl bg-emerald-600 px-6 py-3 text-sm font-extrabold text-white shadow-md transition hover:bg-emerald-700 sm:w-auto sm:min-w-[160px]"
+              >
+                OK
+              </button>
+              {!audioUnlocked && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const ok = await startRingtoneLoop();
+                    if (ok) setAudioUnlocked(true);
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-bold text-amber-800 hover:bg-amber-100"
+                >
+                  <Volume2 className="h-4 w-4" />
+                  Play Ring Sound
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       )}
 

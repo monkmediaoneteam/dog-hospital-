@@ -2,25 +2,37 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
+  BedDouble,
   BookOpen,
   Calendar,
   CalendarPlus,
+  Camera,
+  Crown,
   Dog,
   FileText,
   History,
   MapPin,
+  Pencil,
   Phone,
   Pill,
+  Plus,
+  Printer,
   ShieldAlert,
   Sparkles,
+  Trash2,
 } from "lucide-react";
 import { DashboardShell, type NavItem } from "@/components/DashboardShell";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useLiveSync } from "@/hooks/useLiveSync";
+import {
+  printDischargeSummaryPdf,
+  printPrescriptionPdf,
+} from "@/lib/printDocuments";
 import type {
   AppointmentRecord,
   ClientRecord,
   DoctorRecord,
+  IpdAdmissionRecord,
   MedicalReportRecord,
   PetRecord,
   PrescriptionRecord,
@@ -45,6 +57,7 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
   const [prescriptions, setPrescriptions] = useState<PrescriptionRecord[]>([]);
   const [reports, setReports] = useState<MedicalReportRecord[]>([]);
   const [doctors, setDoctors] = useState<DoctorRecord[]>([]);
+  const [ipdAdmissions, setIpdAdmissions] = useState<IpdAdmissionRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -60,22 +73,182 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
   const [bookingErr, setBookingErr] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  // Add pet form state
+  const [showAddPet, setShowAddPet] = useState(false);
+  const [newPet, setNewPet] = useState({
+    name: "",
+    breed: "",
+    age_years: 1,
+    gender: "Male" as "Male" | "Female",
+    weight_kg: 10,
+    allergies: "None known",
+  });
+  const [addPetMsg, setAddPetMsg] = useState("");
+  const [addPetErr, setAddPetErr] = useState("");
+  const [addingPet, setAddingPet] = useState(false);
+  const [uploadingPetId, setUploadingPetId] = useState<number | null>(null);
+  const [editingPetId, setEditingPetId] = useState<number | null>(null);
+  const [editPetForm, setEditPetForm] = useState({
+    name: "",
+    breed: "",
+    age_years: 1,
+    gender: "Male" as "Male" | "Female",
+    weight_kg: 10,
+    allergies: "None known",
+  });
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [deletingPetId, setDeletingPetId] = useState<number | null>(null);
+
+  const startEditPet = (pet: PetRecord) => {
+    setEditingPetId(pet.id);
+    setEditPetForm({
+      name: pet.name,
+      breed: pet.breed,
+      age_years: pet.age_years,
+      gender: pet.gender,
+      weight_kg: Number(pet.weight_kg) || 0,
+      allergies: pet.allergies || "None known",
+    });
+    setAddPetErr("");
+    setAddPetMsg("");
+  };
+
+  const handleSaveEditPet = async (e: React.FormEvent, id: number) => {
+    e.preventDefault();
+    setSavingEdit(true);
+    setAddPetErr("");
+    setAddPetMsg("");
+    try {
+      const res = await fetch(`/api/pets/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(editPetForm),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setAddPetErr(data.error || "Could not update pet");
+        return;
+      }
+      setEditingPetId(null);
+      setAddPetMsg(`${data.pet?.name || "Pet"} profile updated.`);
+      await loadData(true);
+    } catch {
+      setAddPetErr("Network error while updating pet.");
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  const handleDeletePet = async (pet: PetRecord) => {
+    if (!window.confirm(`Delete "${pet.name}" from your profile?`)) return;
+    setDeletingPetId(pet.id);
+    setAddPetErr("");
+    setAddPetMsg("");
+    try {
+      const res = await fetch(`/api/pets/${pet.id}`, { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) {
+        setAddPetErr(data.error || "Could not delete pet");
+        return;
+      }
+      setAddPetMsg(`${pet.name} removed from your profile.`);
+      if (editingPetId === pet.id) setEditingPetId(null);
+      await loadData(true);
+    } catch {
+      setAddPetErr("Network error while deleting pet.");
+    } finally {
+      setDeletingPetId(null);
+    }
+  };
+
+  const handleUploadPetPhoto = async (petIdToUpdate: number, file: File) => {
+    setAddPetErr("");
+    setAddPetMsg("");
+    setUploadingPetId(petIdToUpdate);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("kind", "dog");
+      const upRes = await fetch("/api/uploads", {
+        method: "POST",
+        body: formData,
+      });
+      const upData = await upRes.json();
+      if (!upRes.ok) {
+        setAddPetErr(upData.error || "Image upload failed");
+        return;
+      }
+      const patchRes = await fetch(`/api/pets/${petIdToUpdate}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ photo_url: upData.file_url }),
+      });
+      const patchData = await patchRes.json();
+      if (!patchRes.ok) {
+        setAddPetErr(patchData.error || "Could not save pet photo");
+        return;
+      }
+      setAddPetMsg("Pet photo updated successfully!");
+      await loadData(true);
+    } catch {
+      setAddPetErr("Network error while uploading photo.");
+    } finally {
+      setUploadingPetId(null);
+    }
+  };
+
+  const handleAddPet = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAddPetErr("");
+    setAddPetMsg("");
+    setAddingPet(true);
+    try {
+      const res = await fetch("/api/pets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newPet),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setAddPetErr(data.error || "Could not add pet");
+        return;
+      }
+      setAddPetMsg(`${data.pet?.name || "Pet"} added to your membership profile.`);
+      setNewPet({
+        name: "",
+        breed: "",
+        age_years: 1,
+        gender: "Male",
+        weight_kg: 10,
+        allergies: "None known",
+      });
+      setShowAddPet(false);
+      await loadData(true);
+    } catch {
+      setAddPetErr("Network error while adding pet.");
+    } finally {
+      setAddingPet(false);
+    }
+  };
+
   const loadData = useCallback(async (silent = false) => {
     if (!silent) setRefreshing(true);
     try {
-      const [cRes, aRes, pRes, rRes, dRes] = await Promise.all([
+      const [cRes, aRes, pRes, rRes, dRes, ipdRes] = await Promise.all([
         fetch("/api/clients", { cache: "no-store" }),
         fetch("/api/appointments", { cache: "no-store" }),
         fetch("/api/prescriptions", { cache: "no-store" }),
         fetch("/api/reports", { cache: "no-store" }),
         fetch("/api/doctors", { cache: "no-store" }),
+        fetch("/api/ipd", { cache: "no-store" }),
       ]);
-      const [cData, aData, pData, rData, dData] = await Promise.all([
+      const [cData, aData, pData, rData, dData, ipdData] = await Promise.all([
         cRes.json(),
         aRes.json(),
         pRes.json(),
         rRes.json(),
         dRes.json(),
+        ipdRes.json(),
       ]);
 
       const cRow = cData.clients?.[0] ?? null;
@@ -89,6 +262,7 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
       setPrescriptions(pData.prescriptions ?? []);
       setReports(rData.reports ?? []);
       setDoctors(dData.doctors ?? []);
+      setIpdAdmissions(ipdData.admissions ?? []);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -198,14 +372,20 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
           {/* Client ID & Summary Banner */}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-600 to-teal-700 p-5 text-white shadow-sm">
-              <p className="text-xs font-medium text-emerald-100">
-                Unique Client ID
-              </p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-medium text-emerald-100">
+                  Unique Client ID
+                </p>
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-white">
+                  <Crown className="h-3 w-3" />
+                  {client?.membership_tier || "Standard Care"}
+                </span>
+              </div>
               <p className="mt-1 font-mono text-2xl font-extrabold tracking-tight">
                 {client?.client_code || user.clientCode}
               </p>
               <p className="mt-1 text-xs text-emerald-100">
-                {client?.full_name}
+                {client?.full_name} • {client?.membership_status || "Active"}
               </p>
             </div>
 
@@ -247,6 +427,108 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
           {/* TAB 1: PET PROFILE */}
           {activeTab === "overview" && (
             <div className="space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-bold text-slate-900">
+                    Saved Pet Profiles
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Synced across Reception &amp; Dr. Dhruv Desai&apos;s Console
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAddPet((v) => !v)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700"
+                >
+                  <Plus className="h-4 w-4" />
+                  {showAddPet ? "Close Form" : "Add Another Dog"}
+                </button>
+              </div>
+
+              {addPetMsg && (
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800">
+                  {addPetMsg}
+                </div>
+              )}
+
+              {showAddPet && (
+                <form
+                  onSubmit={handleAddPet}
+                  className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm space-y-4"
+                >
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Register Additional Dog to Membership
+                  </h3>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <input
+                      required
+                      placeholder="Dog Name *"
+                      value={newPet.name}
+                      onChange={(e) => setNewPet({ ...newPet, name: e.target.value })}
+                      className="rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-emerald-600"
+                    />
+                    <input
+                      required
+                      placeholder="Breed *"
+                      value={newPet.breed}
+                      onChange={(e) => setNewPet({ ...newPet, breed: e.target.value })}
+                      className="rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-emerald-600"
+                    />
+                    <select
+                      value={newPet.gender}
+                      onChange={(e) =>
+                        setNewPet({ ...newPet, gender: e.target.value as "Male" | "Female" })
+                      }
+                      className="rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-emerald-600"
+                    >
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                    </select>
+                    <input
+                      type="number"
+                      min={0}
+                      max={30}
+                      placeholder="Age (Years)"
+                      value={newPet.age_years}
+                      onChange={(e) =>
+                        setNewPet({ ...newPet, age_years: Number(e.target.value) })
+                      }
+                      className="rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-emerald-600"
+                    />
+                    <input
+                      type="number"
+                      min={1}
+                      max={120}
+                      placeholder="Weight (kg)"
+                      value={newPet.weight_kg}
+                      onChange={(e) =>
+                        setNewPet({ ...newPet, weight_kg: Number(e.target.value) })
+                      }
+                      className="rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-emerald-600"
+                    />
+                    <input
+                      placeholder="Allergies"
+                      value={newPet.allergies}
+                      onChange={(e) =>
+                        setNewPet({ ...newPet, allergies: e.target.value })
+                      }
+                      className="rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-emerald-600"
+                    />
+                  </div>
+                  {addPetErr && (
+                    <p className="text-xs font-medium text-rose-600">{addPetErr}</p>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={addingPet}
+                    className="rounded-xl bg-slate-900 px-5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                  >
+                    {addingPet ? "Saving..." : "Save Pet Profile"}
+                  </button>
+                </form>
+              )}
+
               <div className="grid gap-6 lg:grid-cols-2">
                 {pets.map((pet) => (
                   <div
@@ -254,49 +536,177 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
                     className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
                   >
                     <div className="flex flex-col gap-5 p-6 sm:flex-row">
-                      <img
-                        src={pet.photo_url || "/api/files/dogs/bruno.svg"}
-                        alt={pet.name}
-                        className="h-32 w-32 shrink-0 rounded-2xl border border-slate-200 object-cover bg-slate-50"
-                      />
+                      <div className="flex shrink-0 flex-col items-center gap-2">
+                        <img
+                          src={pet.photo_url || "/api/files/dogs/bruno.svg"}
+                          alt={pet.name}
+                          className="h-32 w-32 rounded-2xl border border-slate-200 object-cover bg-slate-50"
+                        />
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 shadow-xs transition hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-700">
+                          <Camera className="h-3.5 w-3.5" />
+                          {uploadingPetId === pet.id ? "Uploading..." : "Add / Change Photo"}
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                            className="hidden"
+                            disabled={uploadingPetId === pet.id}
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) handleUploadPetPhoto(pet.id, file);
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+                      </div>
                       <div className="min-w-0 flex-1 space-y-2">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h2 className="text-xl font-bold text-slate-900">
-                            {pet.name}
-                          </h2>
-                          <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-                            {pet.gender}
-                          </span>
-                        </div>
-                        <p className="text-sm font-medium text-slate-600">
-                          {pet.breed}
-                        </p>
-                        <div className="grid grid-cols-2 gap-2 pt-1 text-xs text-slate-600">
-                          <div>
-                            <span className="text-slate-400">Age:</span>{" "}
-                            <strong className="text-slate-800">
-                              {pet.age_years}y {pet.age_months}m
-                            </strong>
-                          </div>
-                          <div>
-                            <span className="text-slate-400">Weight:</span>{" "}
-                            <strong className="text-slate-800">
-                              {pet.weight_kg} kg
-                            </strong>
-                          </div>
-                          <div>
-                            <span className="text-slate-400">Allergies:</span>{" "}
-                            <strong className="text-rose-600">
-                              {pet.allergies || "None"}
-                            </strong>
-                          </div>
-                          <div>
-                            <span className="text-slate-400">Microchip:</span>{" "}
-                            <strong className="text-slate-800">
-                              {pet.microchip_id || "—"}
-                            </strong>
-                          </div>
-                        </div>
+                        {editingPetId === pet.id ? (
+                          <form
+                            onSubmit={(e) => handleSaveEditPet(e, pet.id)}
+                            className="space-y-2.5"
+                          >
+                            <div className="grid grid-cols-2 gap-2">
+                              <input
+                                required
+                                value={editPetForm.name}
+                                onChange={(e) =>
+                                  setEditPetForm({ ...editPetForm, name: e.target.value })
+                                }
+                                placeholder="Dog Name"
+                                className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm outline-none focus:border-emerald-600"
+                              />
+                              <input
+                                required
+                                value={editPetForm.breed}
+                                onChange={(e) =>
+                                  setEditPetForm({ ...editPetForm, breed: e.target.value })
+                                }
+                                placeholder="Breed"
+                                className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm outline-none focus:border-emerald-600"
+                              />
+                              <input
+                                type="number"
+                                min={0}
+                                max={30}
+                                value={editPetForm.age_years}
+                                onChange={(e) =>
+                                  setEditPetForm({
+                                    ...editPetForm,
+                                    age_years: Number(e.target.value),
+                                  })
+                                }
+                                placeholder="Age (yrs)"
+                                className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm outline-none focus:border-emerald-600"
+                              />
+                              <input
+                                type="number"
+                                min={0}
+                                max={150}
+                                step="0.1"
+                                value={editPetForm.weight_kg}
+                                onChange={(e) =>
+                                  setEditPetForm({
+                                    ...editPetForm,
+                                    weight_kg: Number(e.target.value),
+                                  })
+                                }
+                                placeholder="Weight (kg)"
+                                className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm outline-none focus:border-emerald-600"
+                              />
+                              <select
+                                value={editPetForm.gender}
+                                onChange={(e) =>
+                                  setEditPetForm({
+                                    ...editPetForm,
+                                    gender: e.target.value as "Male" | "Female",
+                                  })
+                                }
+                                className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm outline-none focus:border-emerald-600"
+                              >
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                              </select>
+                              <input
+                                value={editPetForm.allergies}
+                                onChange={(e) =>
+                                  setEditPetForm({
+                                    ...editPetForm,
+                                    allergies: e.target.value,
+                                  })
+                                }
+                                placeholder="Allergies"
+                                className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm outline-none focus:border-emerald-600"
+                              />
+                            </div>
+                            <div className="flex items-center gap-2 pt-1">
+                              <button
+                                type="submit"
+                                disabled={savingEdit}
+                                className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                              >
+                                {savingEdit ? "Saving..." : "Save"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingPetId(null)}
+                                className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </form>
+                        ) : (
+                          <>
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <h2 className="text-xl font-bold text-slate-900">
+                                {pet.name}
+                              </h2>
+                              <div className="flex items-center gap-1.5">
+                                <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                                  {pet.gender}
+                                </span>
+                                <button
+                                  type="button"
+                                  disabled={deletingPetId === pet.id}
+                                  onClick={() => handleDeletePet(pet)}
+                                  title="Delete pet"
+                                  className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-2 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-60"
+                                >
+                                  <Trash2 className="h-3 w-3" />
+                                  {deletingPetId === pet.id ? "..." : "Delete"}
+                                </button>
+                              </div>
+                            </div>
+                            <p className="text-sm font-medium text-slate-600">
+                              {pet.breed}
+                            </p>
+                            <div className="grid grid-cols-2 gap-2 pt-1 text-xs text-slate-600">
+                              <div>
+                                <span className="text-slate-400">Age:</span>{" "}
+                                <strong className="text-slate-800">
+                                  {pet.age_years}y {pet.age_months}m
+                                </strong>
+                              </div>
+                              <div>
+                                <span className="text-slate-400">Weight:</span>{" "}
+                                <strong className="text-slate-800">
+                                  {pet.weight_kg} kg
+                                </strong>
+                              </div>
+                              <div>
+                                <span className="text-slate-400">Allergies:</span>{" "}
+                                <strong className="text-rose-600">
+                                  {pet.allergies || "None"}
+                                </strong>
+                              </div>
+                              <div>
+                                <span className="text-slate-400">Microchip:</span>{" "}
+                                <strong className="text-slate-800">
+                                  {pet.microchip_id || "—"}
+                                </strong>
+                              </div>
+                            </div>
+                          </>
+                        )}
                       </div>
                     </div>
 
@@ -548,6 +958,31 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
                           {new Date(rx.created_at).toLocaleDateString()}
                         </p>
                       </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
+                            rx.medical_store_status === "done"
+                              ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"
+                              : "bg-amber-50 text-amber-700 ring-1 ring-amber-200"
+                          }`}
+                        >
+                          {rx.medical_store_status === "done"
+                            ? `Dispensed by Dhruv Medical Store ✓${
+                                rx.dispensed_at
+                                  ? ` (${new Date(rx.dispensed_at).toLocaleDateString()})`
+                                  : ""
+                              }`
+                            : "Ready at Dhruv Medical Store (Pending)"}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => printPrescriptionPdf(rx)}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50"
+                        >
+                          <Printer className="h-3.5 w-3.5" />
+                          Print / PDF
+                        </button>
+                      </div>
                     </div>
 
                     <div className="mt-4">
@@ -636,6 +1071,60 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
 
           {/* TAB 5: HISTORY & HOSPITAL GUIDANCE */}
           {activeTab === "history" && (
+            <div className="space-y-6">
+              {ipdAdmissions.length > 0 && (
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                  <div className="flex items-center gap-2">
+                    <BedDouble className="h-5 w-5 text-emerald-600" />
+                    <h2 className="text-base font-bold text-slate-900">
+                      In-Patient (IPD Ward) &amp; Discharge Summaries
+                    </h2>
+                  </div>
+                  <div className="mt-4 grid gap-4 md:grid-cols-2">
+                    {ipdAdmissions.map((adm) => (
+                      <div
+                        key={adm.id}
+                        className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="rounded-lg bg-sky-100 px-2.5 py-0.5 font-mono font-bold text-sky-800">
+                            Cage {adm.cage_number}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => printDischargeSummaryPdf(adm)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-100"
+                          >
+                            <Printer className="h-3.5 w-3.5" />
+                            Print / PDF
+                          </button>
+                        </div>
+                        <p className="mt-2 text-sm font-bold text-slate-900">
+                          {adm.pet_name} • {adm.status.toUpperCase()}
+                        </p>
+                        <p className="mt-1 text-slate-600">
+                          <strong>Reason:</strong> {adm.admission_reason}
+                        </p>
+                        {adm.vitals[0] && (
+                          <p className="mt-1.5 text-slate-600">
+                            <strong>Latest Vitals:</strong> Temp{" "}
+                            {adm.vitals[0].temperature_f}°F • HR{" "}
+                            {adm.vitals[0].heart_rate_bpm} BPM •{" "}
+                            {adm.vitals[0].iv_drip_status}
+                          </p>
+                        )}
+                        {adm.discharge_summary && (
+                          <div className="mt-2 rounded-lg bg-emerald-50 p-2.5 text-emerald-900">
+                            <strong>Discharge Summary:</strong>{" "}
+                            {adm.discharge_summary}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
             <div className="grid gap-6 lg:grid-cols-12">
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-7">
                 <h2 className="text-base font-bold text-slate-900">
@@ -726,6 +1215,7 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
                   </div>
                 </div>
               </div>
+            </div>
             </div>
           )}
         </div>

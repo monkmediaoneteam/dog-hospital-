@@ -10,6 +10,7 @@ const createAppointmentSchema = z.object({
   appointment_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Valid YYYY-MM-DD date required"),
   appointment_time: z.string().trim().min(2, "Time slot is required"),
   reason: z.string().trim().min(3, "Visit reason is required"),
+  priority: z.enum(["normal", "emergency"]).optional().default("normal"),
   reception_notes: z.string().trim().optional().default(""),
 });
 
@@ -71,7 +72,7 @@ export async function GET(req: NextRequest) {
   const res = await query(
     `SELECT a.id, a.appointment_code, a.client_id, a.pet_id, a.doctor_id,
             TO_CHAR(a.appointment_date, 'YYYY-MM-DD') AS appointment_date,
-            a.appointment_time, a.reason, a.status, ${selectReceptionNotes}
+            a.appointment_time, a.reason, a.priority, a.status, ${selectReceptionNotes}
             a.created_by_role, a.created_at,
             c.full_name AS client_name, c.client_code, c.phone AS client_phone, c.address AS client_address,
             c.registration_type AS client_registration_type,
@@ -85,7 +86,7 @@ export async function GET(req: NextRequest) {
      JOIN pets p ON p.id = a.pet_id
      LEFT JOIN doctors d ON d.id = a.doctor_id
      ${whereClause}
-     ORDER BY a.appointment_date DESC, a.id DESC`,
+     ORDER BY CASE WHEN a.priority = 'emergency' AND a.status IN ('scheduled', 'checked_in', 'in_progress') THEN 0 ELSE 1 END, a.appointment_date DESC, a.id DESC`,
     params
   );
 
@@ -143,8 +144,8 @@ export async function POST(req: NextRequest) {
   const appointmentCode = `APT-${seqRes.rows[0]?.next_num || 1001}`;
 
   const res = await query(
-    `INSERT INTO appointments (appointment_code, client_id, pet_id, doctor_id, appointment_date, appointment_time, reason, status, reception_notes, created_by_role)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, 'scheduled', $8, $9)
+    `INSERT INTO appointments (appointment_code, client_id, pet_id, doctor_id, appointment_date, appointment_time, reason, priority, status, reception_notes, created_by_role)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'scheduled', $9, $10)
      RETURNING *, TO_CHAR(appointment_date, 'YYYY-MM-DD') AS appointment_date`,
     [
       appointmentCode,
@@ -154,6 +155,7 @@ export async function POST(req: NextRequest) {
       d.appointment_date,
       d.appointment_time,
       d.reason,
+      d.priority,
       session.role === "reception" ? d.reception_notes : "",
       session.role,
     ]

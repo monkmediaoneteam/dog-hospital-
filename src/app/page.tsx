@@ -1,27 +1,36 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  Activity,
   ArrowRight,
   Award,
+  Calendar,
   CheckCircle2,
   Clock,
+  Crown,
   Dog,
   HeartPulse,
-  Home,
   KeyRound,
   LogIn,
   MapPin,
+  Menu,
+  Microscope,
   Phone,
   PlayCircle,
+  Scissors,
   ShieldCheck,
+  Sparkles,
+  Star,
   Stethoscope,
+  Syringe,
   UserCheck,
   UserPlus,
+  X,
 } from "lucide-react";
 import { HospitalIntroVideo } from "@/components/HospitalIntroVideo";
-import type { UserRole } from "@/lib/types";
+import type { SessionUser, UserRole } from "@/lib/types";
 
 const ROLE_CARDS: Array<{
   role: UserRole;
@@ -34,18 +43,18 @@ const ROLE_CARDS: Array<{
 }> = [
   {
     role: "client",
-    title: "Client / Pet Owner",
-    subtitle: "Pet profile, appointments & prescriptions",
-    icon: <HeartPulse className="h-5 w-5" />,
+    title: "Client / Pet Member",
+    subtitle: "Pet profiles, appointments, prescriptions & reports",
+    icon: <HeartPulse className="h-4 w-4" />,
     demoId: "CL-1001",
     demoPass: "Client@123",
-    hint: "Use your Unique Client ID (e.g. CL-1001) or Email",
+    hint: "Sign in with your Unique Client ID (e.g. CL-1001) or Email",
   },
   {
     role: "reception",
     title: "Reception Desk",
     subtitle: "Walk-in & online clients, scheduling & doctors",
-    icon: <UserCheck className="h-5 w-5" />,
+    icon: <UserCheck className="h-4 w-4" />,
     demoId: "reception@pawcare.vet",
     demoPass: "Reception@123",
     hint: "Front-desk staff email & password",
@@ -54,15 +63,125 @@ const ROLE_CARDS: Array<{
     role: "doctor",
     title: "Doctor Console",
     subtitle: "Dr. Dhruv Desai — Consultations & medical records",
-    icon: <Stethoscope className="h-5 w-5" />,
+    icon: <Stethoscope className="h-4 w-4" />,
     demoId: "dr.dhruv@pawcare.vet",
     demoPass: "Doctor@123",
     hint: "Veterinary doctor email & password",
   },
 ];
 
+const SERVICES = [
+  {
+    title: "Preventive Care & Vaccinations",
+    description:
+      "Tailored canine immunization schedules, annual wellness exams, deworming, and microchipping.",
+    icon: <Syringe className="h-6 w-6 text-emerald-600" />,
+    tag: "Core Wellness",
+  },
+  {
+    title: "Soft-Tissue & Orthopedic Surgery",
+    description:
+      "Modern sterile operating theater led by Dr. Dhruv Desai with multiparameter anesthesia monitoring.",
+    icon: <Scissors className="h-6 w-6 text-sky-600" />,
+    tag: "Surgical Suite",
+  },
+  {
+    title: "In-House Lab & Digital X-Ray",
+    description:
+      "Same-hour CBC, biochemistry, ultrasound, and digital radiography synced directly to your dashboard.",
+    icon: <Microscope className="h-6 w-6 text-indigo-600" />,
+    tag: "Fast Diagnostics",
+  },
+  {
+    title: "Dermatology & Allergy Clinic",
+    description:
+      "Skin cytology, ear canal endoscopy, and targeted therapy for seasonal or food-related allergies.",
+    icon: <Sparkles className="h-6 w-6 text-amber-600" />,
+    tag: "Skin & Coat",
+  },
+  {
+    title: "Dental Scaling & Oral Health",
+    description:
+      "Ultrasonic dental cleaning, polishing, and periodontal care to keep your dog pain-free and healthy.",
+    icon: <ShieldCheck className="h-6 w-6 text-teal-600" />,
+    tag: "Dental Care",
+  },
+  {
+    title: "24/7 Emergency & Canine ICU",
+    description:
+      "Round-the-clock triage, oxygen therapy, IV fluid management, and temperature-controlled recovery wards.",
+    icon: <Activity className="h-6 w-6 text-rose-600" />,
+    tag: "24/7 Critical Care",
+  },
+];
+
+const MEMBERSHIP_TIERS = [
+  {
+    name: "Standard Care" as const,
+    price: "Free",
+    subtitle: "Essential digital pet health & booking",
+    perks: [
+      "Unique Client ID (CL-XXXX)",
+      "Saved Pet Profiles & Medical History",
+      "Online Appointment Booking",
+      "Digital Prescriptions & Lab Reports",
+    ],
+  },
+  {
+    name: "Gold Paw" as const,
+    price: "₹1,499 / yr",
+    subtitle: "Priority OPD & annual preventive check",
+    perks: [
+      "All Standard Care benefits",
+      "2 Free Annual Wellness Consultations",
+      "10% Off Diagnostics & Vaccinations",
+      "Priority Morning & Evening Slots",
+    ],
+    featured: true,
+  },
+  {
+    name: "Platinum Shield" as const,
+    price: "₹2,999 / yr",
+    subtitle: "Complete protection for active & senior dogs",
+    perks: [
+      "All Gold Paw benefits",
+      "Annual CBC + Organ Panel Included",
+      "24/7 Emergency Triage Priority",
+      "15% Off Surgical & Dental Care",
+    ],
+  },
+];
+
+const TESTIMONIALS = [
+  {
+    owner: "Aarav Patel",
+    pet: "Bruno • Golden Retriever (3 yrs)",
+    quote:
+      "Dr. Dhruv Desai diagnosed Bruno's seasonal allergy in minutes. Having our Unique Client ID and all lab reports synced in the dashboard made follow-ups effortless.",
+    treatment: "Wellness & Dermatology",
+  },
+  {
+    owner: "Meera Nair",
+    pet: "Bella • Beagle (2 yrs)",
+    quote:
+      "The hospital feels calm and spotless—nothing like a stressful clinic. Reception checked us in immediately and Bella's ear infection cleared up in five days.",
+    treatment: "Otitis Treatment",
+  },
+  {
+    owner: "Rohan Verma",
+    pet: "Rocky • German Shepherd (5 yrs)",
+    quote:
+      "When Rocky needed emergency orthopedic care, Dr. Dhruv and the ICU team kept us updated at every step. Truly the most trustworthy canine hospital in Ahmedabad.",
+    treatment: "Orthopedic & ICU Care",
+  },
+];
+
 export default function HomePage() {
   const router = useRouter();
+
+  const [sessionUser, setSessionUser] = useState<SessionUser | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [authModal, setAuthModal] = useState<"login" | "signup" | null>(null);
 
   // Login state
   const [selectedRole, setSelectedRole] = useState<UserRole>("client");
@@ -71,18 +190,25 @@ export default function HomePage() {
   const [loginError, setLoginError] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
 
-  // Online Patient Registration state
+  // Membership & Pet Registration state
   const [regForm, setRegForm] = useState({
     full_name: "",
     phone: "",
     email: "",
     address: "",
+    emergency_contact: "",
     password: "",
+    membership_tier: "Standard Care" as
+      | "Standard Care"
+      | "Gold Paw"
+      | "Platinum Shield",
     pet_name: "",
     pet_breed: "",
     pet_age_years: 2,
     pet_gender: "Male" as "Male" | "Female",
     pet_weight_kg: 15,
+    pet_allergies: "None known",
+    book_appointment: true,
     problem_complaint: "",
     appointment_date: new Date().toISOString().slice(0, 10),
     appointment_time: "10:30 AM",
@@ -91,19 +217,29 @@ export default function HomePage() {
   const [regError, setRegError] = useState("");
   const [regSuccess, setRegSuccess] = useState<{
     clientCode: string;
-    appointmentCode: string;
+    membershipTier: string;
+    appointmentCode: string | null;
   } | null>(null);
+
+  useEffect(() => {
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.user) setSessionUser(data.user);
+      })
+      .catch(() => {});
+  }, []);
 
   const activeCard =
     ROLE_CARDS.find((r) => r.role === selectedRole) ?? ROLE_CARDS[0];
 
   const handleSelectRole = (role: UserRole) => {
     setSelectedRole(role);
-    setLoginError("");
     const card = ROLE_CARDS.find((r) => r.role === role);
     if (card) {
       setIdentifier(card.demoId);
       setPassword(card.demoPass);
+      setLoginError("");
     }
   };
 
@@ -118,19 +254,19 @@ export default function HomePage() {
         body: JSON.stringify({
           identifier,
           password,
-          expectedRole: selectedRole,
+          expectedRole: "client",
         }),
       });
       const data = await res.json();
       if (!res.ok) {
         setLoginError(data.error || "Sign in failed");
-        setLoginLoading(false);
         return;
       }
-      router.push(data.redirectTo || `/${selectedRole}`);
-      router.refresh();
+      setAuthModal(null);
+      router.push(data.redirectTo || "/client");
     } catch {
-      setLoginError("Network error while signing in");
+      setLoginError("Network error. Please try again.");
+    } finally {
       setLoginLoading(false);
     }
   };
@@ -138,6 +274,13 @@ export default function HomePage() {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setRegError("");
+    setRegSuccess(null);
+
+    if (regForm.book_appointment && regForm.problem_complaint.trim().length < 3) {
+      setRegError("Please describe your dog's complaint or uncheck appointment booking.");
+      return;
+    }
+
     setRegLoading(true);
     try {
       const res = await fetch("/api/public/register", {
@@ -148,119 +291,677 @@ export default function HomePage() {
       const data = await res.json();
       if (!res.ok) {
         setRegError(data.error || "Registration failed");
-      } else {
-        setRegSuccess({
-          clientCode: data.clientCode,
-          appointmentCode: data.appointmentCode,
-        });
+        return;
+      }
+      setRegSuccess({
+        clientCode: data.clientCode,
+        membershipTier: data.membershipTier || regForm.membership_tier,
+        appointmentCode: data.appointmentCode || null,
+      });
+      if (data.user) {
+        setSessionUser(data.user);
       }
     } catch {
-      setRegError("Network error while registering");
+      setRegError("Network error. Please try again.");
     } finally {
       setRegLoading(false);
     }
   };
 
-  return (
-    <div className="min-h-screen bg-slate-50 pb-28 text-slate-900">
-      {/* 1. HERO SECTION */}
-      <section
-        id="hero"
-        className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 px-4 py-14 text-white sm:px-6 lg:py-20"
+  const renderLoginForm = (inModal = false) => (
+    <form onSubmit={handleLogin} className="space-y-4">
+      <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs text-emerald-900">
+        <p className="font-semibold">Client / Pet Member Login</p>
+        <p className="mt-0.5 text-emerald-700">
+          Sign in with your Unique Client ID (e.g. CL-1001) or Email
+        </p>
+      </div>
+
+      <div>
+        <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600">
+          Client ID or Email
+        </label>
+        <input
+          type="text"
+          required
+          value={identifier}
+          onChange={(e) => setIdentifier(e.target.value)}
+          placeholder="CL-1001 or your@email.com"
+          className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+        />
+      </div>
+
+      <div>
+        <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600">
+          Password
+        </label>
+        <input
+          type="password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="••••••••"
+          className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+        />
+      </div>
+
+      {loginError && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+          {loginError}
+        </div>
+      )}
+
+      <button
+        type="submit"
+        disabled={loginLoading}
+        className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60"
       >
-        <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-semibold text-emerald-300">
+        <LogIn className="h-4 w-4" />
+        {loginLoading ? "Signing In..." : "Sign In as Client"}
+      </button>
+
+      {inModal && (
+        <p className="text-center text-xs text-slate-500">
+          New pet parent?{" "}
+          <button
+            type="button"
+            onClick={() => setAuthModal("signup")}
+            className="font-semibold text-emerald-700 hover:underline"
+          >
+            Create a Membership Account
+          </button>
+        </p>
+      )}
+    </form>
+  );
+
+  const renderSignUpForm = () =>
+    regSuccess ? (
+      <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">
+        <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
+        <h3 className="mt-3 text-xl font-bold text-emerald-950">
+          Welcome to PawCare Membership!
+        </h3>
+        <p className="mt-1 text-sm text-emerald-800">
+          Your client profile, pet record, and membership are saved in PostgreSQL.
+        </p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-xl bg-white p-3.5 shadow-sm">
+            <p className="text-xs font-medium text-slate-500">Unique Client ID</p>
+            <p className="mt-0.5 text-2xl font-extrabold text-emerald-700">
+              {regSuccess.clientCode}
+            </p>
+          </div>
+          <div className="rounded-xl bg-white p-3.5 shadow-sm">
+            <p className="text-xs font-medium text-slate-500">Membership Tier</p>
+            <p className="mt-0.5 text-lg font-bold text-slate-900">
+              {regSuccess.membershipTier}
+            </p>
+          </div>
+        </div>
+        {regSuccess.appointmentCode && (
+          <p className="mt-3 text-xs font-semibold text-emerald-900">
+            Initial Appointment Booked: {regSuccess.appointmentCode}
+          </p>
+        )}
+        <div className="mt-5 flex flex-wrap justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setAuthModal(null);
+              router.push("/client");
+            }}
+            className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800"
+          >
+            Open My Client Dashboard
+            <ArrowRight className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setRegSuccess(null);
+              setRegForm((prev) => ({
+                ...prev,
+                full_name: "",
+                phone: "",
+                email: "",
+                address: "",
+                password: "",
+                pet_name: "",
+                pet_breed: "",
+                problem_complaint: "",
+              }));
+            }}
+            className="rounded-xl border border-emerald-300 bg-white px-4 py-3 text-sm font-semibold text-emerald-800 hover:bg-emerald-50"
+          >
+            Register Another Member
+          </button>
+        </div>
+      </div>
+    ) : (
+      <form onSubmit={handleRegister} className="space-y-4">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
+              Full Name *
+            </label>
+            <input
+              required
+              value={regForm.full_name}
+              onChange={(e) => setRegForm({ ...regForm, full_name: e.target.value })}
+              placeholder="e.g. Priya Mehta"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
+              Phone Number *
+            </label>
+            <input
+              required
+              value={regForm.phone}
+              onChange={(e) => setRegForm({ ...regForm, phone: e.target.value })}
+              placeholder="+91 98765 43210"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
+              Email Address *
+            </label>
+            <input
+              type="email"
+              required
+              value={regForm.email}
+              onChange={(e) => setRegForm({ ...regForm, email: e.target.value })}
+              placeholder="priya@example.com"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
+              Create Password *
+            </label>
+            <input
+              type="password"
+              required
+              minLength={6}
+              value={regForm.password}
+              onChange={(e) => setRegForm({ ...regForm, password: e.target.value })}
+              placeholder="Min 6 characters"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+            />
+          </div>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
+              Home Address *
+            </label>
+            <input
+              required
+              value={regForm.address}
+              onChange={(e) => setRegForm({ ...regForm, address: e.target.value })}
+              placeholder="Navrangpura, Ahmedabad"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
+              Membership Plan
+            </label>
+            <select
+              value={regForm.membership_tier}
+              onChange={(e) =>
+                setRegForm({
+                  ...regForm,
+                  membership_tier: e.target.value as
+                    | "Standard Care"
+                    | "Gold Paw"
+                    | "Platinum Shield",
+                })
+              }
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-emerald-600"
+            >
+              <option value="Standard Care">Standard Care (Free)</option>
+              <option value="Gold Paw">Gold Paw (₹1,499/yr)</option>
+              <option value="Platinum Shield">Platinum Shield (₹2,999/yr)</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+          <p className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
+            <Dog className="h-4 w-4 text-emerald-600" />
+            Pet Profile Details
+          </p>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600">
+                Dog Name *
+              </label>
+              <input
+                required
+                value={regForm.pet_name}
+                onChange={(e) => setRegForm({ ...regForm, pet_name: e.target.value })}
+                placeholder="e.g. Coco"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-600"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600">
+                Breed *
+              </label>
+              <input
+                required
+                value={regForm.pet_breed}
+                onChange={(e) => setRegForm({ ...regForm, pet_breed: e.target.value })}
+                placeholder="e.g. Labrador"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-600"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600">
+                Gender *
+              </label>
+              <select
+                value={regForm.pet_gender}
+                onChange={(e) =>
+                  setRegForm({
+                    ...regForm,
+                    pet_gender: e.target.value as "Male" | "Female",
+                  })
+                }
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-600"
+              >
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600">
+                Age (Years)
+              </label>
+              <input
+                type="number"
+                min={0}
+                max={30}
+                value={regForm.pet_age_years}
+                onChange={(e) =>
+                  setRegForm({ ...regForm, pet_age_years: Number(e.target.value) })
+                }
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-600"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600">
+                Weight (kg)
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={120}
+                value={regForm.pet_weight_kg}
+                onChange={(e) =>
+                  setRegForm({ ...regForm, pet_weight_kg: Number(e.target.value) })
+                }
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-600"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600">
+                Known Allergies
+              </label>
+              <input
+                value={regForm.pet_allergies}
+                onChange={(e) =>
+                  setRegForm({ ...regForm, pet_allergies: e.target.value })
+                }
+                placeholder="None known"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-600"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+          <label className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-slate-800">
+            <input
+              type="checkbox"
+              checked={regForm.book_appointment}
+              onChange={(e) =>
+                setRegForm({ ...regForm, book_appointment: e.target.checked })
+              }
+              className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+            />
+            Book an initial consultation with Dr. Dhruv Desai now
+          </label>
+
+          {regForm.book_appointment && (
+            <div className="mt-3 space-y-3">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-600">
+                  Reason / Symptoms *
+                </label>
+                <textarea
+                  rows={2}
+                  required={regForm.book_appointment}
+                  value={regForm.problem_complaint}
+                  onChange={(e) =>
+                    setRegForm({ ...regForm, problem_complaint: e.target.value })
+                  }
+                  placeholder="Describe symptoms, vaccination need, or wellness check..."
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-600"
+                />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">
+                    Preferred Date
+                  </label>
+                  <input
+                    type="date"
+                    value={regForm.appointment_date}
+                    onChange={(e) =>
+                      setRegForm({ ...regForm, appointment_date: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-600"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">
+                    Preferred Time Slot
+                  </label>
+                  <select
+                    value={regForm.appointment_time}
+                    onChange={(e) =>
+                      setRegForm({ ...regForm, appointment_time: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-600"
+                  >
+                    {[
+                      "09:30 AM",
+                      "10:30 AM",
+                      "11:30 AM",
+                      "12:30 PM",
+                      "04:00 PM",
+                      "05:00 PM",
+                      "06:00 PM",
+                    ].map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {regError && (
+          <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+            {regError}
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={regLoading}
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800 disabled:opacity-60"
+        >
+          <UserPlus className="h-4 w-4" />
+          {regLoading
+            ? "Creating Membership..."
+            : "Complete Sign Up & Generate Client ID"}
+        </button>
+      </form>
+    );
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      {/* Top Emergency & Info Strip */}
+      <div className="bg-slate-950 px-4 py-2 text-xs text-slate-300">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="inline-flex items-center gap-1.5 text-emerald-400 font-medium">
+              <HeartPulse className="h-3.5 w-3.5" />
+              24/7 Canine Emergency & ICU
+            </span>
+            <span className="hidden sm:inline-flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5 text-slate-400" />
+              Navrangpura, Ahmedabad
+            </span>
+          </div>
+          <div className="flex items-center gap-4">
+            <span className="inline-flex items-center gap-1.5 font-medium text-white">
+              <Phone className="h-3.5 w-3.5 text-emerald-400" />
+              +91 98250 11223
+            </span>
+            <span className="hidden md:inline text-slate-400">
+              OPD: 9:00 AM – 8:00 PM
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Sticky Modern Navbar */}
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
+          <a href="#" className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
+              <Dog className="h-6 w-6" />
+            </div>
+            <div>
+              <span className="block text-lg font-extrabold tracking-tight text-slate-900">
+                PawCare <span className="text-emerald-600">Vet</span>
+              </span>
+              <span className="block text-[11px] font-medium text-slate-500">
+                Dr. Dhruv&apos;s Pet Hospital
+              </span>
+            </div>
+          </a>
+
+          {/* Desktop Nav Links */}
+          <nav className="hidden items-center gap-6 text-sm font-medium text-slate-600 lg:flex">
+            <a href="#doctor" className="hover:text-emerald-700 transition">
+              Dr. Dhruv Desai
+            </a>
+            <a href="#about" className="hover:text-emerald-700 transition">
+              Hospital
+            </a>
+            <a href="#services" className="hover:text-emerald-700 transition">
+              Services
+            </a>
+            <a href="#video" className="hover:text-emerald-700 transition">
+              Tour
+            </a>
+            <a href="#testimonials" className="hover:text-emerald-700 transition">
+              Testimonials
+            </a>
+            <a href="#membership" className="hover:text-emerald-700 transition">
+              Membership
+            </a>
+          </nav>
+
+          {/* Clearly Visible Sign Up & Login Buttons */}
+          <div className="hidden items-center gap-2.5 sm:flex">
+            {sessionUser && (
+              <button
+                type="button"
+                onClick={() => router.push(`/${sessionUser.role}`)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+              >
+                Dashboard ({sessionUser.clientCode || sessionUser.role})
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setAuthModal("login")}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-xs transition hover:border-slate-400 hover:bg-slate-50"
+            >
+              <LogIn className="h-4 w-4 text-slate-600" />
+              Login
+            </button>
+            <button
+              type="button"
+              onClick={() => setAuthModal("signup")}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+            >
+              <UserPlus className="h-4 w-4" />
+              Sign Up
+            </button>
+          </div>
+
+          {/* Mobile Menu Toggle */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            className="rounded-lg border border-slate-200 p-2 text-slate-700 sm:hidden"
+            aria-label="Toggle Menu"
+          >
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+
+        {/* Mobile Dropdown */}
+        {mobileMenuOpen && (
+          <div className="border-t border-slate-200 bg-white px-4 py-4 sm:hidden">
+            <div className="flex flex-col gap-3 text-sm font-medium text-slate-700">
+              <a href="#doctor" onClick={() => setMobileMenuOpen(false)}>
+                Dr. Dhruv Desai
+              </a>
+              <a href="#about" onClick={() => setMobileMenuOpen(false)}>
+                Hospital
+              </a>
+              <a href="#services" onClick={() => setMobileMenuOpen(false)}>
+                Services
+              </a>
+              <a href="#video" onClick={() => setMobileMenuOpen(false)}>
+                Hospital Tour
+              </a>
+              <a href="#testimonials" onClick={() => setMobileMenuOpen(false)}>
+                Testimonials
+              </a>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setAuthModal("login");
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800"
+                >
+                  <LogIn className="h-4 w-4" />
+                  Login
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setAuthModal("signup");
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white"
+                >
+                  <UserPlus className="h-4 w-4" />
+                  Sign Up
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* Hero Section */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 text-white">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-24">
+          <div className="lg:col-span-7">
+            <div className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-300">
               <ShieldCheck className="h-4 w-4" />
-              PawCare Veterinary Hospital • Dedicated Canine Care
+              GVC Accredited Canine Specialty Hospital • Reg. #GVC-2017-4812
             </div>
 
-            <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
-              Compassionate, Modern Care for Your Dog.
+            <h1 className="animate-fade-up-delay-1 mt-5 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
+              Advanced Veterinary Care,{" "}
+              <span className="text-emerald-400">Built Around Your Dog.</span>
             </h1>
 
-            <p className="max-w-2xl text-base leading-relaxed text-slate-300">
-              Led by <strong className="text-white">Dr. Dhruv Desai</strong>,
-              PawCare combines surgical expertise, digital diagnostics, and a
-              unified real-time patient record across Client, Reception, and
-              Doctor dashboards.
+            <p className="animate-fade-up-delay-2 mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+              Led by Chief Veterinarian <strong className="text-white">Dr. Dhruv Desai</strong>,
+              PawCare combines compassionate canine medicine, in-house digital diagnostics,
+              and a connected Client Membership Portal—keeping your pet&apos;s profiles,
+              appointments, prescriptions, and lab reports synchronized in real time.
             </p>
 
-            {/* Doctor & Hospital Highlights */}
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-emerald-300">
-                  <Award className="h-4 w-4" />
-                  Chief Veterinarian
-                </div>
-                <p className="mt-1.5 text-base font-bold text-white">
-                  Dr. Dhruv Desai
-                </p>
-                <p className="text-xs text-slate-300">
-                  BVSc & AH, MVSc (Surgery) • 9+ Years Experience
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-sky-300">
-                  <MapPin className="h-4 w-4" />
-                  Hospital Details
-                </div>
-                <p className="mt-1.5 text-sm font-bold text-white">
-                  Navrangpura, Ahmedabad
-                </p>
-                <p className="flex items-center gap-1.5 text-xs text-slate-300">
-                  <Clock className="h-3.5 w-3.5 text-emerald-400" />
-                  OPD: 9 AM – 8 PM • 24/7 Emergency
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-3 pt-1">
-              <a
-                href="#register"
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400"
+            <div className="animate-fade-up-delay-2 mt-8 flex flex-wrap items-center gap-3.5">
+              <button
+                type="button"
+                onClick={() => setAuthModal("signup")}
+                className="hover-btn-glow inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400"
               >
                 <UserPlus className="h-4 w-4" />
-                Register Patient Online
-              </a>
-              <a
-                href="#login"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
+                Join Membership (Sign Up)
+              </button>
+              <button
+                type="button"
+                onClick={() => setAuthModal("login")}
+                className="hover-btn-glow inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur hover:bg-white/20"
               >
                 <LogIn className="h-4 w-4" />
-                Portal Login
-              </a>
+                Member / Staff Login
+              </button>
               <a
                 href="#video"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm font-medium text-slate-200 transition hover:bg-white/10"
+                className="inline-flex items-center gap-2 px-3 py-3 text-sm font-semibold text-emerald-300 hover:text-emerald-200"
               >
-                <PlayCircle className="h-4 w-4 text-emerald-400" />
+                <PlayCircle className="h-5 w-5" />
                 Watch Hospital Tour
               </a>
             </div>
+
+            {/* Trust Stats */}
+            <div className="mt-10 grid grid-cols-2 gap-4 border-t border-white/10 pt-8 sm:grid-cols-4">
+              <div>
+                <p className="text-2xl font-extrabold text-white">9+ Yrs</p>
+                <p className="text-xs text-slate-400">Canine Surgical Expertise</p>
+              </div>
+              <div>
+                <p className="text-2xl font-extrabold text-white">12,500+</p>
+                <p className="text-xs text-slate-400">Dogs Treated Safely</p>
+              </div>
+              <div>
+                <p className="text-2xl font-extrabold text-white">4.9 / 5</p>
+                <p className="text-xs text-slate-400">Pet Parent Rating</p>
+              </div>
+              <div>
+                <p className="text-2xl font-extrabold text-white">24 / 7</p>
+                <p className="text-xs text-slate-400">Emergency & ICU Team</p>
+              </div>
+            </div>
           </div>
 
-          {/* Doctor Photo Card */}
+          {/* Hero Visual Card */}
           <div className="lg:col-span-5">
-            <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-gradient-to-b from-slate-800 to-slate-900 p-3 shadow-2xl">
-              <img
-                src="/images/dr-dhruv-desai.jpg"
-                alt="Dr. Dhruv Desai - Chief Veterinary Surgeon"
-                className="aspect-[4/4.3] w-full rounded-2xl object-cover"
-              />
-              <div className="mt-3 flex items-center justify-between rounded-2xl bg-white/10 px-4 py-3 backdrop-blur-md">
+            <div className="animate-float-slow group relative overflow-hidden rounded-3xl border border-white/15 bg-white/5 p-3 shadow-2xl backdrop-blur transition duration-500 hover:border-emerald-400/40">
+              <div className="overflow-hidden rounded-2xl">
+                <img
+                  src="/images/dr-dhruv-desai.jpg"
+                  alt="Dr. Dhruv Desai with a canine patient"
+                  className="h-[380px] w-full rounded-2xl object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                />
+              </div>
+              <div className="mt-3 flex items-center justify-between rounded-2xl bg-slate-900/90 px-4 py-3">
                 <div>
                   <p className="text-sm font-bold text-white">
                     Dr. Dhruv Desai
                   </p>
                   <p className="text-xs text-emerald-300">
-                    Canine Internal Medicine & Surgery
+                    BVSc &amp; AH, MVSc (Surgery &amp; Radiology)
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-semibold text-emerald-300">
-                  <Phone className="h-3 w-3" />
-                  +91 79 4000 9111
+                <span className="rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-semibold text-emerald-300">
+                  Available Today
                 </span>
               </div>
             </div>
@@ -268,496 +969,453 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 2. INTRODUCTORY HOSPITAL VIDEO SECTION */}
-      <section id="video" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <div className="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-emerald-600">
-              Inside PawCare
-            </span>
-            <h2 className="mt-1 text-2xl font-extrabold text-slate-900 sm:text-3xl">
-              Introductory Hospital Tour
-            </h2>
+      {/* Doctor Profile Section */}
+      <section id="doctor" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+        <div className="grid items-center gap-10 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <div className="group overflow-hidden rounded-2xl bg-slate-100">
+              <img
+                src="/images/dr-dhruv-desai.jpg"
+                alt="Dr. Dhruv Desai — Chief Veterinarian"
+                className="h-80 w-full object-cover object-top transition-transform duration-700 group-hover:scale-105 sm:h-96"
+              />
+            </div>
           </div>
-          <p className="max-w-md text-sm text-slate-500">
-            Explore our canine triage desk, Dr. Dhruv Desai&apos;s consultation
-            suite, digital diagnostics lab, and recovery ward.
+          <div className="lg:col-span-7">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+              <Award className="h-3.5 w-3.5" />
+              Chief Veterinarian &amp; Medical Director
+            </span>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">
+              Meet Dr. Dhruv Desai
+            </h2>
+            <p className="mt-1 text-sm font-semibold text-emerald-700">
+              BVSc &amp; AH, MVSc (Veterinary Surgery &amp; Radiology) • 9+ Years Experience
+            </p>
+            <p className="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+              Dr. Dhruv Desai founded PawCare with a single mission: delivering fear-free,
+              evidence-based medical care exclusively tailored for dogs. Trained in advanced
+              soft-tissue surgery, orthopedics, and canine internal medicine, he personally
+              oversees surgical protocols, ICU recovery, and complex diagnostic cases.
+            </p>
+
+            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              <div className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50 p-3.5">
+                <Stethoscope className="mt-0.5 h-5 w-5 text-emerald-600" />
+                <div>
+                  <p className="text-sm font-bold text-slate-900">Canine Surgery &amp; Ortho</p>
+                  <p className="text-xs text-slate-500">
+                    Minimally invasive procedures &amp; fracture repair
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50 p-3.5">
+                <Clock className="mt-0.5 h-5 w-5 text-emerald-600" />
+                <div>
+                  <p className="text-sm font-bold text-slate-900">Consultation Hours</p>
+                  <p className="text-xs text-slate-500">
+                    Mon – Sun • 9:30 AM – 1:30 PM &amp; 4:00 PM – 8:00 PM
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => setAuthModal("signup")}
+                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+              >
+                <Calendar className="h-4 w-4" />
+                Book with Dr. Dhruv
+              </button>
+              <a
+                href="#services"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Explore Services
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Hospital Introduction Section */}
+      <section id="about" className="bg-white py-16 border-y border-slate-200/70">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-6">
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                About PawCare Hospital
+              </span>
+              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
+                Designed to Keep Dogs Calm, Safe &amp; Connected
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+                Traditional clinics can overwhelm dogs with noise and long waits. Our
+                Navrangpura facility features sound-buffered consultation suites,
+                non-slip recovery flooring, and an integrated digital record system
+                connecting our Reception Desk, Doctor Console, and your Client Portal.
+              </p>
+              <ul className="mt-6 space-y-3 text-sm text-slate-700">
+                <li className="flex items-center gap-2.5">
+                  <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+                  Instant Unique Client ID (`CL-XXXX`) with zero duplicate paperwork
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+                  Real-time synchronization across Client, Reception &amp; Doctor dashboards
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+                  Direct access to prescriptions, vaccination history &amp; downloadable lab reports
+                </li>
+              </ul>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:col-span-6">
+              <div className="hover-card-lift rounded-2xl border border-slate-200 bg-slate-50 p-5 hover:border-emerald-300 hover:bg-white">
+                <ShieldCheck className="h-8 w-8 text-emerald-600 transition-transform duration-300 group-hover:scale-110" />
+                <h3 className="mt-3 text-base font-bold text-slate-900">
+                  Sterile Surgical Suites
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                  HEPA-filtered operating room with isoflurane gas anesthesia and continuous ECG/SpO2 monitoring.
+                </p>
+              </div>
+              <div className="hover-card-lift rounded-2xl border border-slate-200 bg-slate-50 p-5 hover:border-sky-300 hover:bg-white">
+                <Microscope className="h-8 w-8 text-sky-600" />
+                <h3 className="mt-3 text-base font-bold text-slate-900">
+                  Same-Hour Lab Results
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                  On-site hematology, biochemistry, and digital X-ray uploaded straight to your account.
+                </p>
+              </div>
+              <div className="hover-card-lift rounded-2xl border border-slate-200 bg-slate-50 p-5 hover:border-rose-300 hover:bg-white">
+                <HeartPulse className="h-8 w-8 text-rose-600" />
+                <h3 className="mt-3 text-base font-bold text-slate-900">
+                  24/7 Canine ICU
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                  Dedicated critical care nurses, oxygen cages, and post-operative pain management.
+                </p>
+              </div>
+              <div className="hover-card-lift rounded-2xl border border-slate-200 bg-slate-50 p-5 hover:border-amber-300 hover:bg-white">
+                <Crown className="h-8 w-8 text-amber-600" />
+                <h3 className="mt-3 text-base font-bold text-slate-900">
+                  Member Benefits
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                  Annual wellness plans, priority slots, and multi-pet family profiles under one login.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Services Section */}
+      <section id="services" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+        <div className="text-center max-w-2xl mx-auto">
+          <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+            Comprehensive Canine Care
+          </span>
+          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
+            Veterinary Services Under One Roof
+          </h2>
+          <p className="mt-3 text-sm text-slate-600">
+            From routine puppy vaccinations to complex orthopedic surgery and 24/7 ICU care.
           </p>
         </div>
-        <HospitalIntroVideo />
+
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {SERVICES.map((svc) => (
+            <div
+              key={svc.title}
+              className="hover-card-lift group rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:border-emerald-300"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-50 transition-all duration-300 group-hover:scale-110 group-hover:bg-emerald-50">
+                  {svc.icon}
+                </div>
+                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+                  {svc.tag}
+                </span>
+              </div>
+              <h3 className="mt-4 text-lg font-bold text-slate-900">{svc.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                {svc.description}
+              </p>
+            </div>
+          ))}
+        </div>
       </section>
 
-      {/* 3. ONLINE PATIENT REGISTRATION SECTION */}
-      <section
-        id="register"
-        className="mx-auto max-w-6xl px-4 py-10 sm:px-6"
-      >
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
-          <div className="mb-6 flex flex-col justify-between gap-3 border-b border-slate-100 pb-6 sm:flex-row sm:items-center">
+      {/* Interactive Hospital Tour Video Section */}
+      <section id="video" className="bg-slate-950 py-16 text-white">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-                <Dog className="h-3.5 w-3.5" />
-                One Shared Patient Record
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                Virtual Walkthrough
               </span>
-              <h2 className="mt-2 text-2xl font-extrabold text-slate-900">
-                Online Patient Registration
+              <h2 className="mt-2 text-3xl font-extrabold tracking-tight">
+                Inside PawCare Dog Hospital
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Enter your details and your dog&apos;s problem once. Reception
-                and Dr. Dhruv Desai receive it automatically — no duplicate
-                forms.
+              <p className="mt-2 max-w-2xl text-sm text-slate-400">
+                Take a 4-chapter interactive tour through our triage desk, Dr. Dhruv Desai&apos;s
+                consultation suite, diagnostics lab, and 24/7 recovery ward.
               </p>
             </div>
           </div>
+          <HospitalIntroVideo />
+        </div>
+      </section>
 
-          {regSuccess ? (
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-emerald-950">
-              <div className="flex items-start gap-3">
-                <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600" />
-                <div className="space-y-2">
-                  <h3 className="text-lg font-bold">
-                    Registration & Appointment Confirmed!
-                  </h3>
-                  <p className="text-sm">
-                    Your Unique Client ID is{" "}
-                    <span className="rounded-lg bg-white px-2.5 py-1 font-mono font-extrabold text-emerald-700">
-                      {regSuccess.clientCode}
-                    </span>{" "}
-                    and your appointment code is{" "}
-                    <span className="font-mono font-bold">
-                      {regSuccess.appointmentCode}
+      {/* Testimonials Section */}
+      <section id="testimonials" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+        <div className="text-center max-w-2xl mx-auto">
+          <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+            Pet Parent Stories
+          </span>
+          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
+            Trusted by Thousands of Dog Families
+          </h2>
+        </div>
+
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
+          {TESTIMONIALS.map((t) => (
+            <div
+              key={t.owner}
+              className="hover-card-lift flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:border-emerald-300"
+            >
+              <div>
+                <div className="flex items-center gap-1 text-amber-400">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="h-4 w-4 fill-current" />
+                  ))}
+                </div>
+                <p className="mt-4 text-sm leading-relaxed text-slate-700">
+                  &ldquo;{t.quote}&rdquo;
+                </p>
+              </div>
+              <div className="mt-6 border-t border-slate-100 pt-4">
+                <p className="text-sm font-bold text-slate-900">{t.owner}</p>
+                <p className="text-xs text-slate-500">{t.pet}</p>
+                <span className="mt-2 inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                  {t.treatment}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Membership Plans & Direct Sign Up / Login Section */}
+      <section id="membership" className="border-t border-slate-200 bg-white py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="text-center max-w-2xl mx-auto">
+            <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+              Client Membership
+            </span>
+            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
+              Choose a Plan &amp; Register Your Dog
+            </h2>
+            <p className="mt-2 text-sm text-slate-600">
+              Every member receives a Unique Client ID (`CL-XXXX`) stored securely in our
+              PostgreSQL database for instant check-ins and synchronized medical records.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {MEMBERSHIP_TIERS.map((tier) => (
+              <div
+                key={tier.name}
+                className={`rounded-2xl border p-6 transition ${
+                  tier.featured
+                    ? "border-emerald-600 bg-emerald-50/40 shadow-md"
+                    : "border-slate-200 bg-white"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-bold text-slate-900">{tier.name}</h3>
+                  {tier.featured && (
+                    <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                      Popular
                     </span>
-                    . Your pet&apos;s complaint has been synced to Reception and
-                    the Doctor Console.
-                  </p>
-                  <div className="pt-2">
-                    <button
-                      onClick={() => router.push("/client")}
-                      className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700"
-                    >
-                      Open Client Dashboard
-                      <ArrowRight className="h-4 w-4" />
-                    </button>
-                  </div>
+                  )}
                 </div>
-              </div>
-            </div>
-          ) : (
-            <form onSubmit={handleRegister} className="grid gap-5 sm:grid-cols-3">
-              <div className="sm:col-span-3">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                  Owner Information
-                </h3>
-              </div>
-              <input
-                required
-                placeholder="Owner Full Name *"
-                value={regForm.full_name}
-                onChange={(e) =>
-                  setRegForm({ ...regForm, full_name: e.target.value })
-                }
-                className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
-              />
-              <input
-                required
-                placeholder="Phone Number *"
-                value={regForm.phone}
-                onChange={(e) =>
-                  setRegForm({ ...regForm, phone: e.target.value })
-                }
-                className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
-              />
-              <input
-                required
-                type="email"
-                placeholder="Email Address *"
-                value={regForm.email}
-                onChange={(e) =>
-                  setRegForm({ ...regForm, email: e.target.value })
-                }
-                className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
-              />
-              <input
-                required
-                placeholder="Home Address *"
-                value={regForm.address}
-                onChange={(e) =>
-                  setRegForm({ ...regForm, address: e.target.value })
-                }
-                className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm sm:col-span-2"
-              />
-              <input
-                required
-                type="password"
-                minLength={6}
-                placeholder="Create Portal Password (min 6 chars) *"
-                value={regForm.password}
-                onChange={(e) =>
-                  setRegForm({ ...regForm, password: e.target.value })
-                }
-                className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
-              />
-
-              <div className="pt-2 sm:col-span-3">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                  Dog Details & Problem / Complaint
-                </h3>
-              </div>
-              <input
-                required
-                placeholder="Dog Name *"
-                value={regForm.pet_name}
-                onChange={(e) =>
-                  setRegForm({ ...regForm, pet_name: e.target.value })
-                }
-                className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
-              />
-              <input
-                required
-                placeholder="Breed (e.g. Golden Retriever) *"
-                value={regForm.pet_breed}
-                onChange={(e) =>
-                  setRegForm({ ...regForm, pet_breed: e.target.value })
-                }
-                className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
-              />
-              <div className="grid grid-cols-3 gap-2">
-                <select
-                  value={regForm.pet_gender}
-                  onChange={(e) =>
-                    setRegForm({
-                      ...regForm,
-                      pet_gender: e.target.value as "Male" | "Female",
-                    })
-                  }
-                  className="rounded-xl border border-slate-300 px-2.5 py-2.5 text-sm"
-                >
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                </select>
-                <input
-                  type="number"
-                  min={0}
-                  max={30}
-                  placeholder="Age (yrs)"
-                  value={regForm.pet_age_years}
-                  onChange={(e) =>
-                    setRegForm({
-                      ...regForm,
-                      pet_age_years: Number(e.target.value),
-                    })
-                  }
-                  className="rounded-xl border border-slate-300 px-2.5 py-2.5 text-sm"
-                />
-                <input
-                  type="number"
-                  min={1}
-                  placeholder="Kg"
-                  value={regForm.pet_weight_kg}
-                  onChange={(e) =>
-                    setRegForm({
-                      ...regForm,
-                      pet_weight_kg: Number(e.target.value),
-                    })
-                  }
-                  className="rounded-xl border border-slate-300 px-2.5 py-2.5 text-sm"
-                />
-              </div>
-
-              <div className="sm:col-span-2">
-                <textarea
-                  required
-                  rows={2}
-                  placeholder="Describe your pet's problem / complaint (automatically synced to Reception & Doctor) *"
-                  value={regForm.problem_complaint}
-                  onChange={(e) =>
-                    setRegForm({
-                      ...regForm,
-                      problem_complaint: e.target.value,
-                    })
-                  }
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="date"
-                  value={regForm.appointment_date}
-                  onChange={(e) =>
-                    setRegForm({
-                      ...regForm,
-                      appointment_date: e.target.value,
-                    })
-                  }
-                  className="rounded-xl border border-slate-300 px-2.5 py-2.5 text-xs"
-                />
-                <select
-                  value={regForm.appointment_time}
-                  onChange={(e) =>
-                    setRegForm({
-                      ...regForm,
-                      appointment_time: e.target.value,
-                    })
-                  }
-                  className="rounded-xl border border-slate-300 px-2.5 py-2.5 text-xs"
-                >
-                  <option>10:30 AM</option>
-                  <option>11:30 AM</option>
-                  <option>04:00 PM</option>
-                  <option>05:30 PM</option>
-                </select>
-              </div>
-
-              {regError && (
-                <div className="rounded-xl bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700 sm:col-span-3">
-                  {regError}
-                </div>
-              )}
-
-              <div className="sm:col-span-3">
+                <p className="mt-2 text-2xl font-extrabold text-slate-900">
+                  {tier.price}
+                </p>
+                <p className="mt-1 text-xs text-slate-500">{tier.subtitle}</p>
+                <ul className="mt-4 space-y-2 text-xs text-slate-700">
+                  {tier.perks.map((perk) => (
+                    <li key={perk} className="flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                      {perk}
+                    </li>
+                  ))}
+                </ul>
                 <button
-                  type="submit"
-                  disabled={regLoading}
-                  className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-6 py-3 text-sm font-bold text-white transition hover:bg-slate-800 disabled:opacity-60"
+                  type="button"
+                  onClick={() => {
+                    setRegForm((prev) => ({ ...prev, membership_tier: tier.name }));
+                    setAuthModal("signup");
+                  }}
+                  className={`mt-6 w-full rounded-xl py-2.5 text-sm font-semibold transition ${
+                    tier.featured
+                      ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                      : "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
+                  }`}
                 >
-                  {regLoading
-                    ? "Generating Client ID..."
-                    : "Register & Book Appointment"}
-                  <ArrowRight className="h-4 w-4" />
+                  Select {tier.name}
                 </button>
               </div>
-            </form>
-          )}
-        </div>
-      </section>
+            ))}
+          </div>
 
-      {/* 4. ROLE-BASED PORTAL LOGIN SECTION */}
-      <section id="login" className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
-            <div className="space-y-4 lg:col-span-5">
-              <span className="text-xs font-bold uppercase tracking-widest text-indigo-600">
-                Role-Based Access
-              </span>
-              <h2 className="text-2xl font-extrabold text-slate-900">
-                Sign In to Your Dashboard
-              </h2>
-              <p className="text-sm text-slate-500">
-                Choose your portal below. Demo credentials are pre-filled so you
-                can test Client, Reception, and Doctor workflows immediately.
-              </p>
-              <div className="space-y-2 rounded-2xl bg-slate-50 p-4 text-xs text-slate-600">
-                <p className="font-bold text-slate-800">Demo Accounts:</p>
-                <p>
-                  <strong>Client:</strong> <code>CL-1001</code> /{" "}
-                  <code>Client@123</code>
-                </p>
-                <p>
-                  <strong>Reception:</strong> <code>reception@pawcare.vet</code>{" "}
-                  / <code>Reception@123</code>
-                </p>
-                <p>
-                  <strong>Doctor:</strong> <code>dr.dhruv@pawcare.vet</code> /{" "}
-                  <code>Doctor@123</code>
-                </p>
-              </div>
-            </div>
-
-            <div className="lg:col-span-7">
-              <div className="grid grid-cols-3 gap-2">
-                {ROLE_CARDS.map((card) => {
-                  const active = card.role === selectedRole;
-                  return (
-                    <button
-                      key={card.role}
-                      type="button"
-                      onClick={() => handleSelectRole(card.role)}
-                      className={`flex flex-col items-center gap-1.5 rounded-xl border p-3 text-center transition ${
-                        active
-                          ? "border-slate-900 bg-slate-900 text-white shadow-sm"
-                          : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
-                      }`}
-                    >
-                      {card.icon}
-                      <span className="text-xs font-semibold leading-tight">
-                        {card.title.split(" ")[0]}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <form onSubmit={handleLogin} className="mt-4 space-y-4">
+          {/* Inline Registration & Login Cards */}
+          <div id="login" className="mt-14 grid gap-8 lg:grid-cols-12">
+            <div className="rounded-3xl border border-slate-200 bg-slate-50/60 p-6 sm:p-8 lg:col-span-7">
+              <div className="mb-5 flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white">
+                  <UserPlus className="h-5 w-5" />
+                </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">
-                    {selectedRole === "client"
-                      ? "Unique Client ID or Email"
-                      : "Staff Email"}
-                  </label>
-                  <input
-                    type="text"
-                    value={identifier}
-                    onChange={(e) => setIdentifier(e.target.value)}
-                    required
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
-                  />
-                  <p className="mt-1 text-[11px] text-slate-500">
-                    {activeCard.hint}
+                  <h3 className="text-xl font-bold text-slate-900">
+                    New Client Sign Up &amp; Pet Registration
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Creates your Unique Client ID, membership &amp; pet profile in PostgreSQL
                   </p>
                 </div>
+              </div>
+              {renderSignUpForm()}
+            </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700">
-                    Password
-                  </label>
-                  <div className="relative mt-1">
-                    <input
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required
-                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-10 text-sm"
-                    />
-                    <KeyRound className="pointer-events-none absolute right-3 top-3 h-4 w-4 text-slate-400" />
-                  </div>
+            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:col-span-5">
+              <div className="mb-5 flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
+                  <KeyRound className="h-5 w-5" />
                 </div>
-
-                {loginError && (
-                  <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-700">
-                    {loginError}
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={loginLoading}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-60"
-                >
-                  {loginLoading
-                    ? "Signing in..."
-                    : `Sign In to ${activeCard.title}`}
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </form>
+                <div>
+                  <h3 className="text-xl font-bold text-slate-900">
+                    Member &amp; Staff Portal Login
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Access Client, Reception, or Doctor dashboards
+                  </p>
+                </div>
+              </div>
+              {renderLoginForm(false)}
             </div>
           </div>
         </div>
       </section>
 
-      {/* 5. HOSPITAL & DOCTOR FOOTER */}
-      <footer className="mt-10 border-t border-slate-800 bg-slate-950 px-4 py-12 text-slate-300 sm:px-6">
-        <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {/* Doctor Details */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 text-white">
-              <Stethoscope className="h-5 w-5 text-emerald-400" />
-              <h3 className="text-base font-bold">Dr. Dhruv Desai</h3>
+      {/* Footer */}
+      <footer className="bg-slate-950 py-12 text-slate-400">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 md:grid-cols-3">
+          <div>
+            <div className="flex items-center gap-2.5 text-white">
+              <Dog className="h-6 w-6 text-emerald-400" />
+              <span className="text-lg font-extrabold">PawCare Vet Hospital</span>
             </div>
-            <p className="text-xs leading-relaxed text-slate-400">
-              Lead Veterinary Surgeon &amp; Canine Internal Medicine Specialist
-              with 9+ years of clinical and surgical experience.
-            </p>
-            <div className="space-y-1 text-xs text-slate-300">
-              <p>
-                <strong>Email:</strong> dr.dhruv@pawcare.vet
-              </p>
-              <p>
-                <strong>Hotline:</strong> +91 79 4000 9111
-              </p>
-            </div>
-          </div>
-
-          {/* Hospital / Doctor Address */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 text-white">
-              <MapPin className="h-5 w-5 text-sky-400" />
-              <h3 className="text-base font-bold">Hospital Address</h3>
-            </div>
-            <p className="text-xs leading-relaxed text-slate-400">
-              PawCare Veterinary Hospital
-              <br />
-              14 Commerce Six Road, Navrangpura,
-              <br />
-              Ahmedabad, Gujarat 380009
-            </p>
-            <p className="flex items-center gap-1.5 text-xs text-emerald-400">
-              <Clock className="h-3.5 w-3.5" />
-              OPD: 9:00 AM – 8:00 PM • 24/7 Emergency
+            <p className="mt-3 text-xs leading-relaxed">
+              Dedicated canine specialty hospital led by Dr. Dhruv Desai. Synchronized
+              with PostgreSQL (`dhruv_pet_hospital`) for real-time patient care.
             </p>
           </div>
-
-          {/* Certificates & Qualifications */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 text-white">
-              <Award className="h-5 w-5 text-amber-400" />
-              <h3 className="text-base font-bold">Certificates &amp; License</h3>
-            </div>
-            <ul className="space-y-1.5 text-xs text-slate-400">
-              <li>• BVSc &amp; AH, MVSc (Veterinary Surgery &amp; Radiology)</li>
-              <li>• GVC Reg. Certificate: <span className="font-mono text-slate-200">GJ-4821/2017</span></li>
-              <li>• Certified Canine Orthopedic &amp; Critical Care Specialist</li>
-            </ul>
+          <div className="text-xs space-y-2">
+            <p className="font-bold uppercase tracking-wider text-white">Location &amp; Hours</p>
+            <p>14, Commerce Six Road, Navrangpura, Ahmedabad 380009</p>
+            <p>OPD: Mon – Sun, 9:00 AM – 8:00 PM</p>
+            <p className="text-emerald-400 font-semibold">Emergency &amp; ICU: Open 24/7</p>
           </div>
-
-          {/* Date & Quick Links */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 text-white">
-              <ShieldCheck className="h-5 w-5 text-emerald-400" />
-              <h3 className="text-base font-bold">Hospital Info &amp; Date</h3>
-            </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-3 text-xs">
-              <p className="text-slate-400">Current Date</p>
-              <p className="mt-0.5 font-semibold text-white">
-                {new Date().toLocaleDateString("en-IN", {
-                  weekday: "short",
-                  day: "2-digit",
-                  month: "long",
-                  year: "numeric",
-                })}
-              </p>
-            </div>
-            <p className="text-[11px] text-slate-500">
-              © 2026 PawCare Dog Hospital. All medical records synced securely.
-            </p>
+          <div className="text-xs space-y-2">
+            <p className="font-bold uppercase tracking-wider text-white">Contact &amp; Credentials</p>
+            <p>Helpline: +91 98250 11223</p>
+            <p>Email: care@pawcare.vet</p>
+            <p>GVC Reg. #GVC-2017-4812 • ISO Canine Hygiene Certified</p>
+            {sessionUser?.role === "client" ? (
+              <div className="pt-2">
+                <a
+                  href="/client"
+                  className="hover-btn-glow inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-1.5 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/25"
+                >
+                  Open My Client Dashboard ({sessionUser.clientCode || "Member"})
+                </a>
+              </div>
+            ) : (
+              <div className="flex flex-wrap gap-2 pt-2">
+                <a
+                  href="/staff-login?role=doctor"
+                  className="hover-btn-glow rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/25"
+                >
+                  Doctor Login
+                </a>
+                <a
+                  href="/staff-login?role=reception"
+                  className="hover-btn-glow rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 text-[11px] font-semibold text-sky-300 hover:bg-sky-500/25"
+                >
+                  Reception Login
+                </a>
+                <a
+                  href="/staff-login?role=medical_store"
+                  className="hover-btn-glow rounded-lg border border-teal-500/40 bg-teal-500/10 px-3 py-1.5 text-[11px] font-semibold text-teal-300 hover:bg-teal-500/25"
+                >
+                  Medical Store Login
+                </a>
+              </div>
+            )}
           </div>
         </div>
       </footer>
 
-      {/* 6. BOTTOM NAVBAR WITH SMOOTH NAVIGATION */}
-      <nav
-        aria-label="Bottom Navigation"
-        className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-full border border-slate-200/80 bg-white/90 px-2.5 py-2 shadow-2xl backdrop-blur-md"
-      >
-        <a
-          href="#hero"
-          className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-900 hover:text-white"
-        >
-          <Home className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Dr. Dhruv</span>
-        </a>
-        <a
-          href="#video"
-          className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-900 hover:text-white"
-        >
-          <PlayCircle className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Hospital Video</span>
-        </a>
-        <a
-          href="#register"
-          className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-emerald-600 hover:text-white"
-        >
-          <UserPlus className="h-3.5 w-3.5" />
-          <span>Register</span>
-        </a>
-        <a
-          href="#login"
-          className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-800"
-        >
-          <LogIn className="h-3.5 w-3.5" />
-          <span>Portal Login</span>
-        </a>
-      </nav>
+      {/* Auth Modal (Login / Sign Up triggered from Navbar & Hero) */}
+      {authModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
+          <div className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
+            <button
+              type="button"
+              onClick={() => setAuthModal(null)}
+              className="absolute right-4 top-4 rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              aria-label="Close modal"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            <div className="mb-6 flex items-center gap-2 border-b border-slate-200 pb-4">
+              <button
+                type="button"
+                onClick={() => setAuthModal("login")}
+                className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
+                  authModal === "login"
+                    ? "bg-slate-900 text-white"
+                    : "text-slate-600 hover:bg-slate-100"
+                }`}
+              >
+                Client Login
+              </button>
+              <button
+                type="button"
+                onClick={() => setAuthModal("signup")}
+                className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
+                  authModal === "signup"
+                    ? "bg-emerald-600 text-white"
+                    : "text-slate-600 hover:bg-slate-100"
+                }`}
+              >
+                New Client Sign Up
+              </button>
+            </div>
+
+            {authModal === "login" ? renderLoginForm(true) : renderSignUpForm()}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -45,6 +45,12 @@ const ROLE_THEMES: Record<
     accentBg: "from-sky-600 to-blue-700",
     activeNav: "bg-sky-50 text-sky-700 font-semibold border-sky-200",
   },
+  medical_store: {
+    title: "Dhruv Medical Store",
+    pill: "bg-teal-50 text-teal-700 border-teal-200",
+    accentBg: "from-teal-600 to-emerald-700",
+    activeNav: "bg-teal-50 text-teal-700 font-semibold border-teal-200",
+  },
 };
 
 export function DashboardShell({

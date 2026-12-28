@@ -4,7 +4,7 @@ import { requireAuth } from "@/lib/auth";
 import { query, touchSync } from "@/lib/db";
 
 const createPetSchema = z.object({
-  client_id: z.coerce.number().int().positive(),
+  client_id: z.coerce.number().int().positive().optional(),
   name: z.string().trim().min(1, "Pet name is required"),
   breed: z.string().trim().min(1, "Breed is required"),
   age_years: z.coerce.number().int().min(0).max(30).default(0),
@@ -56,8 +56,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const { errorResponse } = await requireAuth(["reception"]);
-  if (errorResponse) return errorResponse;
+  const { session, errorResponse } = await requireAuth(["reception", "client"]);
+  if (errorResponse || !session) return errorResponse ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = await req.json();
   const parsed = createPetSchema.safeParse(body);
@@ -69,12 +69,29 @@ export async function POST(req: NextRequest) {
   }
 
   const d = parsed.data;
+  const targetClientId = session.role === "client" ? session.clientId : d.client_id;
+  if (!targetClientId) {
+    return NextResponse.json({ error: "Client ID is required" }, { status: 400 });
+  }
+
+  // Prevent duplicate pet name under the same client
+  const dupCheck = await query(
+    "SELECT id FROM pets WHERE client_id = $1 AND LOWER(name) = LOWER($2) LIMIT 1",
+    [targetClientId, d.name]
+  );
+  if ((dupCheck.rowCount ?? 0) > 0) {
+    return NextResponse.json(
+      { error: `A pet named "${d.name}" is already registered on this account.` },
+      { status: 409 }
+    );
+  }
+
   const res = await query(
     `INSERT INTO pets (client_id, name, breed, age_years, age_months, gender, weight_kg, color, microchip_id, photo_url, medical_history, allergies)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
      RETURNING *`,
     [
-      d.client_id,
+      targetClientId,
       d.name,
       d.breed,
       d.age_years,

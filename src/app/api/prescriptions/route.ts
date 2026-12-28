@@ -50,13 +50,21 @@ export async function GET(req: NextRequest) {
   const rxRes = await query<{ id: number } & Record<string, unknown>>(
     `SELECT pr.id, pr.appointment_id, pr.pet_id, pr.doctor_id,
             pr.diagnosis, ${internalNotesCol} pr.client_guidance,
-            pr.is_visible_to_client, pr.created_at,
+            pr.is_visible_to_client, pr.medical_store_status, pr.dispensed_at, pr.created_at,
             p.name AS pet_name,
+            p.breed AS pet_breed,
+            p.age_years AS pet_age_years,
+            p.age_months AS pet_age_months,
+            p.gender AS pet_gender,
+            c.full_name AS client_name,
+            c.client_code,
             d.full_name AS doctor_name,
+            d.qualification AS doctor_qualification,
             a.appointment_code,
             TO_CHAR(a.appointment_date, 'YYYY-MM-DD') AS appointment_date
      FROM prescriptions pr
      JOIN pets p ON p.id = pr.pet_id
+     JOIN clients c ON c.id = p.client_id
      LEFT JOIN doctors d ON d.id = pr.doctor_id
      LEFT JOIN appointments a ON a.id = pr.appointment_id
      ${whereClause}

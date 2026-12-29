@@ -100,8 +100,8 @@ export async function seedDatabase(pool: Pool): Promise<void> {
   }
 
   const clientHash = await bcrypt.hash("Client@123", 10);
-  const receptionHash = await bcrypt.hash("Reception@123", 10);
-  const doctorHash = await bcrypt.hash("Doctor@123", 10);
+  const receptionHash = await bcrypt.hash("Reception@#1", 10);
+  const doctorHash = await bcrypt.hash("Dr.dhruv@#1", 10);
 
   // 1. Receptionist
   await pool.query(

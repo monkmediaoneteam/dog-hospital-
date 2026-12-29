@@ -1308,26 +1308,9 @@ export default function HomePage() {
             ))}
           </div>
 
-          {/* Inline Registration & Login Cards */}
-          <div id="login" className="mt-14 grid gap-8 lg:grid-cols-12">
-            <div className="rounded-3xl border border-slate-200 bg-slate-50/60 p-6 sm:p-8 lg:col-span-7">
-              <div className="mb-5 flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white">
-                  <UserPlus className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold text-slate-900">
-                    New Client Sign Up &amp; Pet Registration
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Creates your Unique Client ID, membership &amp; pet profile in PostgreSQL
-                  </p>
-                </div>
-              </div>
-              {renderSignUpForm()}
-            </div>
-
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:col-span-5">
+          {/* Inline Login Card */}
+          <div id="login" className="mx-auto mt-14 max-w-lg">
+            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
               <div className="mb-5 flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
                   <KeyRound className="h-5 w-5" />

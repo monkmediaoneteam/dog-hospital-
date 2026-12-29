@@ -49,7 +49,26 @@ async function createDatabaseIfMissing() {
 }
 
 export async function runDbInit(pool: Pool): Promise<void> {
-  await createDatabaseIfMissing();
+  const dbUrl = process.env.DATABASE_URL || "";
+  const isRemote =
+    dbUrl.length > 0 &&
+    !dbUrl.includes("localhost") &&
+    !dbUrl.includes("127.0.0.1");
+
+  if (!isRemote) {
+    await createDatabaseIfMissing();
+  }
+
+  // Fast path: if tables and users already exist (e.g. Supabase), skip schema/seed
+  try {
+    const check = await pool.query("SELECT 1 FROM users LIMIT 1");
+    if ((check.rowCount ?? 0) > 0) {
+      return;
+    }
+  } catch {
+    // Table does not exist yet — run schema.sql below
+  }
+
   const schemaPath = path.join(process.cwd(), "src", "db", "schema.sql");
   const sql = fs.readFileSync(schemaPath, "utf8");
   await pool.query(sql);

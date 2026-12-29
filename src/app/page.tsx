@@ -688,6 +688,24 @@ export default function HomePage() {
     process.env.NEXT_PUBLIC_GOOGLE_REVIEW_URL ||
     "https://www.google.com/maps/search/?api=1&query=PawCare+Veterinary+Hospital+Navrangpura+Ahmedabad";
 
+  const handleDownloadOnlyQr = async (targetUrl: string, filename: string) => {
+    const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=600x600&format=png&data=${encodeURIComponent(targetUrl)}`;
+    try {
+      const res = await fetch(qrImgUrl);
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(blobUrl);
+    } catch {
+      window.open(qrImgUrl, "_blank");
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       {/* Top Emergency & Info Strip */}
@@ -1291,11 +1309,16 @@ export default function HomePage() {
                 </a>
                 <button
                   type="button"
-                  onClick={() => window.print()}
+                  onClick={() =>
+                    handleDownloadOnlyQr(
+                      `${qrOrigin}/qr`,
+                      "pawcare-direct-appointment-qr.png"
+                    )
+                  }
                   className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                 >
                   <Printer className="h-4 w-4" />
-                  Print QR
+                  Download QR
                 </button>
               </div>
             </div>
@@ -1355,11 +1378,16 @@ export default function HomePage() {
                 </a>
                 <button
                   type="button"
-                  onClick={() => window.print()}
+                  onClick={() =>
+                    handleDownloadOnlyQr(
+                      googleReviewUrl,
+                      "pawcare-google-review-qr.png"
+                    )
+                  }
                   className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                 >
                   <Printer className="h-4 w-4" />
-                  Print Review QR
+                  Download Review QR
                 </button>
               </div>
             </div>

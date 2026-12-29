@@ -684,6 +684,10 @@ export default function HomePage() {
       </form>
     );
 
+  const googleReviewUrl =
+    process.env.NEXT_PUBLIC_GOOGLE_REVIEW_URL ||
+    "https://www.google.com/maps/search/?api=1&query=PawCare+Veterinary+Hospital+Navrangpura+Ahmedabad";
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       {/* Top Emergency & Info Strip */}
@@ -1241,73 +1245,91 @@ export default function HomePage() {
             ))}
           </div>
 
-          {/* Inline Login & QR Quick Check-In Cards */}
-          <div id="login" className="mt-14 grid gap-8 lg:grid-cols-12 lg:items-stretch">
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:col-span-6">
-              <div className="mb-5 flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
-                  <KeyRound className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold text-slate-900">
-                    Member &amp; Staff Portal Login
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Access Client, Reception, or Doctor dashboards
-                  </p>
-                </div>
+          {/* Google Rating & Review QR Section (Above Footer) */}
+          <div
+            id="google-review"
+            className="mt-14 grid items-center gap-8 rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50/70 via-white to-emerald-50/50 p-6 shadow-sm sm:p-10 lg:grid-cols-12"
+          >
+            <div className="space-y-4 lg:col-span-7">
+              <div className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-3.5 py-1.5 text-xs font-bold text-amber-900">
+                <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
+                4.9 ★ Google Rating • Trusted by 1,200+ Pet Parents
               </div>
-              {renderLoginForm(false)}
-            </div>
 
-            {/* Right Side: QR Code Quick Check-In Card */}
-            <div className="flex flex-col items-center justify-between rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50/70 via-white to-slate-50 p-6 text-center shadow-sm sm:p-8 lg:col-span-6">
-              <div className="flex flex-col items-center">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
-                  <QrCode className="h-3.5 w-3.5" />
-                  Scan QR for Instant Check-In
+              <h3 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+                Rate Your Experience on Google
+              </h3>
+
+              <div className="flex items-center gap-1 text-amber-400">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} className="h-6 w-6 fill-current" />
+                ))}
+                <span className="ml-2 text-sm font-bold text-slate-700">
+                  4.9 / 5.0
                 </span>
-                <h3 className="mt-3 text-xl font-extrabold text-slate-900">
-                  Quick QR Appointment Scanner
-                </h3>
-                <p className="mt-1 max-w-sm text-xs text-slate-600">
-                  Scan this QR code on your phone to choose{" "}
-                  <strong>Sign In</strong> or book a{" "}
-                  <strong>Direct Appointment (No Password)</strong>.
-                </p>
               </div>
 
-              <div className="my-5 flex flex-col items-center gap-2 rounded-2xl border-2 border-slate-200 bg-white p-4 shadow-md">
-                <img
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(`${qrOrigin}/qr`)}`}
-                  alt="Scan QR for PawCare Sign In or Direct Appointment"
-                  className="h-48 w-48 rounded-lg"
-                />
+              <p className="max-w-xl text-sm leading-relaxed text-slate-600">
+                Happy with Dr. Dhruv Desai and our PawCare team? Scan the Google
+                Review QR code or click the link below to leave a 5-star review
+                and help other dog parents find trusted care.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <a
-                  href="/qr"
-                  className="mt-1 break-all text-xs font-bold text-emerald-700 underline underline-offset-2 hover:text-emerald-900"
+                  href={googleReviewUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover-btn-glow inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-700"
                 >
-                  {qrOrigin}/qr
+                  <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                  Leave a Google Review
                 </a>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-center gap-3">
                 <a
                   href="/qr"
-                  className="hover-btn-glow inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700"
+                  className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
                 >
                   <QrCode className="h-4 w-4" />
-                  Open QR Page
+                  Quick Check-In / Direct Appointment
                 </a>
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  <Printer className="h-4 w-4" />
-                  Print QR
-                </button>
               </div>
+            </div>
+
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-amber-200/80 bg-white p-6 text-center shadow-sm lg:col-span-5">
+              <div className="mb-2 flex items-center gap-1 text-amber-400">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} className="h-4 w-4 fill-current" />
+                ))}
+              </div>
+              <p className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                Scan to Review on Google
+              </p>
+
+              <div className="my-4 rounded-2xl border-2 border-slate-100 bg-white p-3 shadow-xs">
+                <img
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(googleReviewUrl)}`}
+                  alt="Scan QR to leave a Google Review for PawCare"
+                  className="h-44 w-44 rounded-lg"
+                />
+              </div>
+
+              <a
+                href={googleReviewUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="break-all text-xs font-bold text-emerald-700 underline underline-offset-2 hover:text-emerald-900"
+              >
+                Click Here to Submit Google Review ★
+              </a>
+
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                Print Google Review QR
+              </button>
             </div>
           </div>
         </div>

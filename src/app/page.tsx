@@ -688,22 +688,62 @@ export default function HomePage() {
     process.env.NEXT_PUBLIC_GOOGLE_REVIEW_URL ||
     "https://www.google.com/maps/search/?api=1&query=PawCare+Veterinary+Hospital+Navrangpura+Ahmedabad";
 
-  const handleDownloadOnlyQr = async (targetUrl: string, filename: string) => {
-    const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=600x600&format=png&data=${encodeURIComponent(targetUrl)}`;
-    try {
-      const res = await fetch(qrImgUrl);
-      const blob = await res.blob();
-      const blobUrl = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = blobUrl;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(blobUrl);
-    } catch {
-      window.open(qrImgUrl, "_blank");
+  const printOnlyQr = (
+    title: string,
+    subtitle: string,
+    qrImageUrl: string,
+    linkUrl: string
+  ) => {
+    const win = window.open("", "_blank", "width=520,height=640");
+    if (!win) {
+      alert("Please allow pop-ups to print or download the QR code.");
+      return;
     }
+    win.document.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>${title}</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #ffffff;
+      color: #0f172a;
+      padding: 24px;
+    }
+    .card {
+      border: 2px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 32px 28px;
+      text-align: center;
+      max-width: 380px;
+      width: 100%;
+    }
+    h1 { font-size: 20px; margin: 0 0 6px; color: #064e3b; }
+    p { font-size: 12px; color: #475569; margin: 0 0 20px; }
+    img { width: 240px; height: 240px; border-radius: 12px; border: 1px solid #e2e8f0; padding: 8px; }
+    .url { margin-top: 14px; font-size: 11px; color: #047857; word-break: break-all; font-weight: 700; }
+    @media print {
+      body { padding: 0; }
+      .card { border: 2px solid #0f172a; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>${title}</h1>
+    <p>${subtitle}</p>
+    <img src="${qrImageUrl}" alt="${title}" onload="setTimeout(() => window.print(), 200)" />
+    <div class="url">${linkUrl}</div>
+  </div>
+</body>
+</html>`);
+    win.document.close();
   };
 
   return (
@@ -1310,15 +1350,17 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() =>
-                    handleDownloadOnlyQr(
-                      `${qrOrigin}/qr`,
-                      "pawcare-direct-appointment-qr.png"
+                    printOnlyQr(
+                      "PawCare Quick Check-In",
+                      "Scan to Sign In or book a Direct Appointment (No Password)",
+                      `https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=${encodeURIComponent(`${qrOrigin}/qr`)}`,
+                      `${qrOrigin}/qr`
                     )
                   }
                   className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                 >
                   <Printer className="h-4 w-4" />
-                  Download QR
+                  Print QR
                 </button>
               </div>
             </div>
@@ -1379,15 +1421,17 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() =>
-                    handleDownloadOnlyQr(
-                      googleReviewUrl,
-                      "pawcare-google-review-qr.png"
+                    printOnlyQr(
+                      "Rate PawCare on Google ★",
+                      "Scan to leave a 5-Star Google Review for Dr. Dhruv Desai",
+                      `https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=${encodeURIComponent(googleReviewUrl)}`,
+                      googleReviewUrl
                     )
                   }
                   className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                 >
                   <Printer className="h-4 w-4" />
-                  Download Review QR
+                  Print Review QR
                 </button>
               </div>
             </div>

@@ -369,9 +369,13 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
         </div>
       ) : (
         <div className="space-y-6">
-          {/* Client ID & Summary Banner */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-600 to-teal-700 p-5 text-white shadow-sm">
+          {/* Client ID & Interactive Summary Cards */}
+          <div className="animate-fade-up grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <button
+              type="button"
+              onClick={() => setActiveTab("overview")}
+              className="hover-card-lift rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-600 to-teal-700 p-5 text-left text-white shadow-sm"
+            >
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-medium text-emerald-100">
                   Unique Client ID
@@ -387,40 +391,100 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
               <p className="mt-1 text-xs text-emerald-100">
                 {client?.full_name} • {client?.membership_status || "Active"}
               </p>
-            </div>
+            </button>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-xs font-medium text-slate-500">Registered Dogs</p>
+            <button
+              type="button"
+              onClick={() => setActiveTab("overview")}
+              className={`hover-card-lift rounded-2xl border bg-white p-5 text-left shadow-sm ${
+                activeTab === "overview"
+                  ? "border-emerald-400 ring-1 ring-emerald-200"
+                  : "border-slate-200 hover:border-emerald-300"
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-medium text-slate-500">Registered Dogs</p>
+                <Dog className="h-4 w-4 text-emerald-600" />
+              </div>
               <p className="mt-1 text-2xl font-bold text-slate-900">
                 {pets.length}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
-                {pets.map((p) => p.name).join(", ") || "None"}
+              <p className="mt-1 truncate text-xs text-slate-500">
+                {pets.map((p) => p.name).join(", ") || "Add your dog"} →
               </p>
-            </div>
+            </button>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-xs font-medium text-slate-500">
-                Upcoming Visits
-              </p>
+            <button
+              type="button"
+              onClick={() => setActiveTab("appointments")}
+              className={`hover-card-lift rounded-2xl border bg-white p-5 text-left shadow-sm ${
+                activeTab === "appointments"
+                  ? "border-sky-400 ring-1 ring-sky-200"
+                  : "border-slate-200 hover:border-sky-300"
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-medium text-slate-500">
+                  Upcoming Visits
+                </p>
+                <Calendar className="h-4 w-4 text-sky-600" />
+              </div>
               <p className="mt-1 text-2xl font-bold text-sky-600">
                 {upcomingAppointments.length}
               </p>
               <p className="mt-1 text-xs text-slate-500">
-                Scheduled & active queue
+                Book or manage visits →
               </p>
-            </div>
+            </button>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-xs font-medium text-slate-500">
-                Prescriptions & Reports
-              </p>
+            <button
+              type="button"
+              onClick={() => setActiveTab("prescriptions")}
+              className={`hover-card-lift rounded-2xl border bg-white p-5 text-left shadow-sm ${
+                activeTab === "prescriptions" || activeTab === "reports"
+                  ? "border-emerald-400 ring-1 ring-emerald-200"
+                  : "border-slate-200 hover:border-emerald-300"
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-medium text-slate-500">
+                  Prescriptions & Reports
+                </p>
+                <Pill className="h-4 w-4 text-emerald-600" />
+              </div>
               <p className="mt-1 text-2xl font-bold text-emerald-600">
                 {prescriptions.length + reports.length}
               </p>
               <p className="mt-1 text-xs text-slate-500">
-                {prescriptions.length} Rx • {reports.length} Reports
+                {prescriptions.length} Rx • {reports.length} Reports →
               </p>
+            </button>
+          </div>
+
+          {/* Quick Action Strip for Easy Navigation */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 shadow-xs">
+            <p className="text-xs text-slate-600">
+              <strong className="text-slate-900">Quick Tip:</strong> Click any
+              card above or use the menu on the left to manage your dog&apos;s
+              profile, book a visit with Dr. Dhruv Desai, or download PDFs.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setActiveTab("appointments")}
+                className="hover-btn-glow inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
+              >
+                <CalendarPlus className="h-3.5 w-3.5" />
+                Book Appointment
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("prescriptions")}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+              >
+                <Pill className="h-3.5 w-3.5 text-emerald-600" />
+                View Meds
+              </button>
             </div>
           </div>
 
@@ -936,14 +1000,22 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
                 Showing your pet&apos;s prescribed medications and home care guidance.
               </div>
               {prescriptions.length === 0 ? (
-                <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-                  No prescriptions recorded yet.
+                <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+                  <Pill className="mx-auto h-9 w-9 text-emerald-500" />
+                  <p className="mt-3 text-sm font-bold text-slate-800">
+                    No prescriptions recorded yet
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Once Dr. Dhruv Desai issues a prescription, your dog&apos;s
+                    medications, Medical Store status, and Printable PDF will
+                    appear here automatically.
+                  </p>
                 </div>
               ) : (
                 prescriptions.map((rx) => (
                   <div
                     key={rx.id}
-                    className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+                    className="hover-card-lift rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:border-emerald-300"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-4">
                       <div>
@@ -1034,14 +1106,21 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
 
               <div className="mt-4 divide-y divide-slate-100">
                 {reports.length === 0 ? (
-                  <p className="py-6 text-sm text-slate-500">
-                    No medical reports available yet.
-                  </p>
+                  <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 p-10 text-center">
+                    <FileText className="mx-auto h-9 w-9 text-emerald-500" />
+                    <p className="mt-3 text-sm font-bold text-slate-800">
+                      No medical reports available yet
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      Lab reports, X-rays, and cytology results uploaded by your
+                      doctor will appear here for instant download.
+                    </p>
+                  </div>
                 ) : (
                   reports.map((rep) => (
                     <div
                       key={rep.id}
-                      className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"
+                      className="flex flex-col justify-between gap-3 rounded-xl px-3 py-4 transition hover:bg-emerald-50/40 sm:flex-row sm:items-center"
                     >
                       <div>
                         <p className="text-sm font-bold text-slate-900">

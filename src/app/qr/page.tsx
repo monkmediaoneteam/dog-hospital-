@@ -180,10 +180,10 @@ export default function QrLandingPage() {
                   Done
                 </button>
                 <Link
-                  href="/?auth=login"
+                  href="/?auth=signup"
                   className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
                 >
-                  Go to Sign In
+                  Go to Sign In / Sign Up
                 </Link>
               </div>
             </div>
@@ -200,7 +200,7 @@ export default function QrLandingPage() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <Link
-                  href="/?auth=login"
+                  href="/?auth=signup"
                   className="flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-slate-200 bg-slate-50 p-6 text-center transition hover:-translate-y-0.5 hover:border-slate-900 hover:bg-white hover:shadow-md"
                 >
                   <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-white">

@@ -192,8 +192,11 @@ export default function HomePage() {
     if (typeof window !== "undefined") {
       setQrOrigin(window.location.origin);
       const authParam = new URLSearchParams(window.location.search).get("auth");
-      if (authParam === "login") setAuthModal("login");
-      if (authParam === "signup") setAuthModal("signup");
+      if (authParam === "signup") {
+        setAuthModal("signup");
+      } else if (authParam === "login") {
+        setAuthModal("login");
+      }
     }
   }, []);
 
@@ -1247,13 +1250,14 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-amber-800 ring-1 ring-amber-300">
-              Coming Soon
+              Coming Soon • Client Membership
             </span>
-            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">
+            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
               Choose a Plan &amp; Register Your Dog
             </h2>
             <p className="mt-2 text-sm text-slate-600">
-              Membership plans are coming soon. Every member receives a Unique Client ID (`CL-XXXX`) for instant check-ins and synchronized medical records.
+              Membership plans are launching soon! Every member receives a Unique
+              Client ID (`CL-XXXX`) stored securely in our PostgreSQL database.
             </p>
           </div>
 
@@ -1261,7 +1265,7 @@ export default function HomePage() {
             {MEMBERSHIP_TIERS.map((tier) => (
               <div
                 key={tier.name}
-                className={`relative rounded-2xl border p-6 opacity-85 ${
+                className={`relative rounded-2xl border p-6 opacity-90 transition ${
                   tier.featured
                     ? "border-emerald-300 bg-emerald-50/30 shadow-xs"
                     : "border-slate-200 bg-white"
@@ -1289,7 +1293,7 @@ export default function HomePage() {
                   type="button"
                   disabled
                   aria-disabled="true"
-                  className="mt-6 w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 py-2.5 text-sm font-semibold text-slate-500"
+                  className="mt-6 w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 py-2.5 text-sm font-semibold text-slate-400"
                 >
                   Coming Soon
                 </button>

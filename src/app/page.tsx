@@ -1308,9 +1308,13 @@ export default function HomePage() {
             ))}
           </div>
 
-          {/* Inline Login Card */}
-          <div id="login" className="mx-auto mt-14 max-w-lg">
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          {/* Inline Registration & Login Cards */}
+          <div id="login" className="mt-14 grid gap-8 lg:grid-cols-12">
+            <div className="rounded-3xl border border-slate-200 bg-slate-50/60 p-6 sm:p-8 lg:col-span-7">
+              {renderSignUpForm()}
+            </div>
+
+            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:col-span-5">
               <div className="mb-5 flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
                   <KeyRound className="h-5 w-5" />

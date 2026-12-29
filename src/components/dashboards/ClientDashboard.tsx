@@ -97,7 +97,7 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
     allergies: "None known",
   });
   const [savingEdit, setSavingEdit] = useState(false);
-  const [deletingPetId, setDeletingPetId] = useState<number | null>(null);
+  const [togglingPetId, setTogglingPetId] = useState<number | null>(null);
 
   const startEditPet = (pet: PetRecord) => {
     setEditingPetId(pet.id);
@@ -139,25 +139,30 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
     }
   };
 
-  const handleDeletePet = async (pet: PetRecord) => {
-    if (!window.confirm(`Delete "${pet.name}" from your profile?`)) return;
-    setDeletingPetId(pet.id);
+  const handleTogglePetActive = async (pet: PetRecord) => {
+    const nextActive = !(pet.is_active ?? true);
+    setTogglingPetId(pet.id);
     setAddPetErr("");
     setAddPetMsg("");
     try {
-      const res = await fetch(`/api/pets/${pet.id}`, { method: "DELETE" });
+      const res = await fetch(`/api/pets/${pet.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ is_active: nextActive }),
+      });
       const data = await res.json();
       if (!res.ok) {
-        setAddPetErr(data.error || "Could not delete pet");
+        setAddPetErr(data.error || "Could not update pet status");
         return;
       }
-      setAddPetMsg(`${pet.name} removed from your profile.`);
-      if (editingPetId === pet.id) setEditingPetId(null);
+      setAddPetMsg(
+        `${pet.name} is now marked ${nextActive ? "Active" : "Non-Active"}.`
+      );
       await loadData(true);
     } catch {
-      setAddPetErr("Network error while deleting pet.");
+      setAddPetErr("Network error while updating pet status.");
     } finally {
-      setDeletingPetId(null);
+      setTogglingPetId(null);
     }
   };
 
@@ -724,19 +729,34 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
                               <h2 className="text-xl font-bold text-slate-900">
                                 {pet.name}
                               </h2>
-                              <div className="flex items-center gap-1.5">
+                              <div className="flex flex-wrap items-center gap-1.5">
                                 <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
                                   {pet.gender}
                                 </span>
+                                <span
+                                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                                    pet.is_active === false
+                                      ? "bg-rose-50 text-rose-700 ring-1 ring-rose-200"
+                                      : "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"
+                                  }`}
+                                >
+                                  {pet.is_active === false ? "Non-Active" : "Active"}
+                                </span>
                                 <button
                                   type="button"
-                                  disabled={deletingPetId === pet.id}
-                                  onClick={() => handleDeletePet(pet)}
-                                  title="Delete pet"
-                                  className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-2 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-60"
+                                  disabled={togglingPetId === pet.id}
+                                  onClick={() => handleTogglePetActive(pet)}
+                                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition disabled:opacity-60 ${
+                                    pet.is_active === false
+                                      ? "border-emerald-300 bg-emerald-600 text-white hover:bg-emerald-700"
+                                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+                                  }`}
                                 >
-                                  <Trash2 className="h-3 w-3" />
-                                  {deletingPetId === pet.id ? "..." : "Delete"}
+                                  {togglingPetId === pet.id
+                                    ? "..."
+                                    : pet.is_active === false
+                                    ? "Activate"
+                                    : "Mark Non-Active"}
                                 </button>
                               </div>
                             </div>
@@ -853,10 +873,17 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
                     >
                       {pets.map((p) => (
                         <option key={p.id} value={p.id}>
-                          {p.name} ({p.breed})
+                          {p.name} ({p.breed}){p.is_active === false ? " — Non-Active" : ""}
                         </option>
                       ))}
                     </select>
+                    {pets.find((p) => p.id === petId)?.is_active === false && (
+                      <p className="mt-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+                        This dog profile is marked Non-Active. Please activate
+                        the dog profile in Pet Profile first to book an
+                        appointment.
+                      </p>
+                    )}
                   </div>
 
                   <div>
@@ -939,8 +966,11 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
 
                   <button
                     type="submit"
-                    disabled={submitting}
-                    className="w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+                    disabled={
+                      submitting ||
+                      pets.find((p) => p.id === petId)?.is_active === false
+                    }
+                    className="w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {submitting ? "Booking..." : "Confirm Appointment"}
                   </button>

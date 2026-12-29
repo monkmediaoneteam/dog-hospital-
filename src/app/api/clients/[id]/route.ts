@@ -71,3 +71,32 @@ export async function PATCH(
   await touchSync();
   return NextResponse.json({ client: res.rows[0] });
 }
+
+export async function DELETE(
+  _req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const { errorResponse } = await requireAuth(["reception"]);
+  if (errorResponse) return errorResponse;
+
+  const { id } = await context.params;
+  const clientId = Number(id);
+  if (!Number.isInteger(clientId)) {
+    return NextResponse.json({ error: "Invalid client ID" }, { status: 400 });
+  }
+
+  const res = await query<{ user_id: number }>(
+    "DELETE FROM clients WHERE id = $1 RETURNING user_id",
+    [clientId]
+  );
+  if (!res.rows[0]) {
+    return NextResponse.json({ error: "Client not found" }, { status: 404 });
+  }
+
+  if (res.rows[0].user_id) {
+    await query("DELETE FROM users WHERE id = $1", [res.rows[0].user_id]);
+  }
+
+  await touchSync();
+  return NextResponse.json({ deleted: true, id: clientId });
+}

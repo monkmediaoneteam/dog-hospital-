@@ -117,14 +117,22 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // Verify pet belongs to client
-  const petCheck = await query(
-    "SELECT id FROM pets WHERE id = $1 AND client_id = $2",
+  // Verify pet belongs to client and is Active
+  const petCheck = await query<{ id: number; name: string; is_active: boolean }>(
+    "SELECT id, name, COALESCE(is_active, TRUE) AS is_active FROM pets WHERE id = $1 AND client_id = $2",
     [d.pet_id, targetClientId]
   );
   if ((petCheck.rowCount ?? 0) === 0) {
     return NextResponse.json(
       { error: "Selected pet does not belong to this client" },
+      { status: 400 }
+    );
+  }
+  if (!petCheck.rows[0].is_active) {
+    return NextResponse.json(
+      {
+        error: `${petCheck.rows[0].name} is marked Non-Active. Please activate the dog profile first before booking an appointment.`,
+      },
       { status: 400 }
     );
   }

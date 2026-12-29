@@ -51,6 +51,7 @@ export interface PetRecord {
   medical_history: string;
   allergies: string;
   problem_complaint?: string;
+  is_active?: boolean;
   registration_type?: "online" | "walk_in" | "manually";
   client_name?: string;
   client_code?: string;

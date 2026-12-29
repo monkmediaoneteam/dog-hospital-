@@ -16,6 +16,7 @@ const updatePetSchema = z.object({
   medical_history: z.string().trim().optional(),
   allergies: z.string().trim().optional(),
   problem_complaint: z.string().trim().optional(),
+  is_active: z.boolean().optional(),
 });
 
 export async function PATCH(
@@ -42,7 +43,7 @@ export async function PATCH(
 
   const d = parsed.data;
 
-  // Clients can update their own pet's basic details & photo_url
+  // Clients can update their own pet's basic details, photo_url, and active/non-active status
   if (session.role === "client") {
     const res = await query(
       `UPDATE pets
@@ -54,8 +55,9 @@ export async function PATCH(
            weight_kg = COALESCE($6, weight_kg),
            allergies = COALESCE($7, allergies),
            photo_url = COALESCE($8, photo_url),
+           is_active = COALESCE($9, is_active),
            updated_at = NOW()
-       WHERE id = $9 AND client_id = $10
+       WHERE id = $10 AND client_id = $11
        RETURNING *`,
       [
         d.name ?? null,
@@ -66,6 +68,7 @@ export async function PATCH(
         d.weight_kg ?? null,
         d.allergies ?? null,
         d.photo_url ?? null,
+        d.is_active ?? null,
         petId,
         session.clientId,
       ]
@@ -137,8 +140,9 @@ export async function PATCH(
          medical_history = COALESCE($10, medical_history),
          allergies = COALESCE($11, allergies),
          problem_complaint = COALESCE($12, problem_complaint),
+         is_active = COALESCE($13, is_active),
          updated_at = NOW()
-     WHERE id = $13
+     WHERE id = $14
      RETURNING *`,
     [
       d.name ?? null,
@@ -153,6 +157,7 @@ export async function PATCH(
       d.medical_history ?? null,
       d.allergies ?? null,
       d.problem_complaint ?? null,
+      d.is_active ?? null,
       petId,
     ]
   );
@@ -179,7 +184,8 @@ export async function DELETE(
   _req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const { session, errorResponse } = await requireAuth(["reception", "client"]);
+  // Only Reception can delete pet records
+  const { session, errorResponse } = await requireAuth(["reception"]);
   if (errorResponse || !session) {
     return (
       errorResponse ??
@@ -193,13 +199,9 @@ export async function DELETE(
     return NextResponse.json({ error: "Invalid pet ID" }, { status: 400 });
   }
 
-  const res =
-    session.role === "client"
-      ? await query(
-          "DELETE FROM pets WHERE id = $1 AND client_id = $2 RETURNING id",
-          [petId, session.clientId]
-        )
-      : await query("DELETE FROM pets WHERE id = $1 RETURNING id", [petId]);
+  const res = await query("DELETE FROM pets WHERE id = $1 RETURNING id", [
+    petId,
+  ]);
 
   if (!res.rows[0]) {
     return NextResponse.json({ error: "Pet not found" }, { status: 404 });

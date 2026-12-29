@@ -12,6 +12,7 @@ import {
   Plus,
   Search,
   Stethoscope,
+  Trash2,
   Upload,
   UserPlus,
   Users,
@@ -368,6 +369,39 @@ export function ReceptionDashboard({ user }: { user: SessionUser }) {
     });
     showToast(`Registered ${data.client.full_name} (${data.client.client_code})`);
     await loadData(true);
+  };
+
+  const handleDeleteClient = async (c: ClientRecord) => {
+    if (!window.confirm(`Delete client "${c.full_name}" (${c.client_code}) and all their pet records?`)) {
+      return;
+    }
+    const res = await fetch(`/api/clients/${c.id}`, { method: "DELETE" });
+    if (res.ok) {
+      showToast(`Deleted client ${c.full_name}.`);
+      await loadData(true);
+    }
+  };
+
+  const handleDeletePet = async (p: PetRecord) => {
+    if (!window.confirm(`Delete dog "${p.name}"?`)) return;
+    const res = await fetch(`/api/pets/${p.id}`, { method: "DELETE" });
+    if (res.ok) {
+      showToast(`Deleted pet ${p.name}.`);
+      await loadData(true);
+    }
+  };
+
+  const handleTogglePetActive = async (p: PetRecord) => {
+    const nextActive = !(p.is_active ?? true);
+    const res = await fetch(`/api/pets/${p.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ is_active: nextActive }),
+    });
+    if (res.ok) {
+      showToast(`${p.name} marked ${nextActive ? "Active" : "Non-Active"}.`);
+      await loadData(true);
+    }
   };
 
   const handleUpdateClient = async (e: React.FormEvent) => {
@@ -739,10 +773,16 @@ export function ReceptionDashboard({ user }: { user: SessionUser }) {
                         <option value="">Select Pet...</option>
                         {selectedClientPets.map((p) => (
                           <option key={p.id} value={p.id}>
-                            {p.name} ({p.breed})
+                            {p.name} ({p.breed}){p.is_active === false ? " — Non-Active" : ""}
                           </option>
                         ))}
                       </select>
+                      {selectedClientPets.find((p) => String(p.id) === String(newApt.pet_id))
+                        ?.is_active === false && (
+                        <p className="mt-1 rounded-lg bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700">
+                          This dog is Non-Active. Activate the dog profile first to register an appointment.
+                        </p>
+                      )}
                     </div>
 
                     <div>
@@ -1263,6 +1303,14 @@ export function ReceptionDashboard({ user }: { user: SessionUser }) {
                           <Plus className="h-3.5 w-3.5" />
                           Add Dog
                         </button>
+                        <button
+                          onClick={() => handleDeleteClient(c)}
+                          className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                          title="Delete Client"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Delete
+                        </button>
                       </div>
                     </div>
 
@@ -1279,9 +1327,20 @@ export function ReceptionDashboard({ user }: { user: SessionUser }) {
                               className="h-12 w-12 rounded-xl object-cover"
                             />
                             <div>
-                              <p className="text-sm font-bold text-slate-900">
-                                {p.name}
-                              </p>
+                              <div className="flex items-center gap-1.5">
+                                <p className="text-sm font-bold text-slate-900">
+                                  {p.name}
+                                </p>
+                                <span
+                                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                    p.is_active === false
+                                      ? "bg-rose-100 text-rose-700"
+                                      : "bg-emerald-100 text-emerald-700"
+                                  }`}
+                                >
+                                  {p.is_active === false ? "Non-Active" : "Active"}
+                                </span>
+                              </div>
                               <p className="text-xs text-slate-500">
                                 {p.breed} • {p.gender} • {p.age_years}y
                               </p>
@@ -1292,18 +1351,34 @@ export function ReceptionDashboard({ user }: { user: SessionUser }) {
                               )}
                             </div>
                           </div>
-                          <button
-                            onClick={() =>
-                              setEditingPet({
-                                ...p,
-                                registration_type: c.registration_type,
-                              })
-                            }
-                            className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-100"
-                            title="Edit Pet"
-                          >
-                            <Edit3 className="h-3.5 w-3.5" />
-                          </button>
+                          <div className="flex items-center gap-1">
+                            <button
+                              onClick={() => handleTogglePetActive(p)}
+                              className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10px] font-semibold text-slate-700 hover:bg-slate-100"
+                              title="Toggle Active / Non-Active"
+                            >
+                              {p.is_active === false ? "Activate" : "Inactive"}
+                            </button>
+                            <button
+                              onClick={() =>
+                                setEditingPet({
+                                  ...p,
+                                  registration_type: c.registration_type,
+                                })
+                              }
+                              className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-100"
+                              title="Edit Pet"
+                            >
+                              <Edit3 className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              onClick={() => handleDeletePet(p)}
+                              className="rounded-lg border border-rose-200 bg-white p-1.5 text-rose-600 hover:bg-rose-50"
+                              title="Delete Pet"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
                         </div>
                       ))}
                     </div>

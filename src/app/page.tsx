@@ -11,6 +11,8 @@ import {
   Clock,
   Crown,
   Dog,
+  Eye,
+  EyeOff,
   HeartPulse,
   KeyRound,
   LogIn,
@@ -187,6 +189,8 @@ export default function HomePage() {
   const [selectedRole, setSelectedRole] = useState<UserRole>("client");
   const [identifier, setIdentifier] = useState("CL-1001");
   const [password, setPassword] = useState("Client@123");
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [showRegPassword, setShowRegPassword] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
 
@@ -335,14 +339,28 @@ export default function HomePage() {
         <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600">
           Password
         </label>
-        <input
-          type="password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="••••••••"
-          className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
-        />
+        <div className="relative">
+          <input
+            type={showLoginPassword ? "text" : "password"}
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="••••••••"
+            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 pr-11 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+          />
+          <button
+            type="button"
+            onClick={() => setShowLoginPassword((prev) => !prev)}
+            className="absolute right-3 top-2.5 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            aria-label={showLoginPassword ? "Hide password" : "Show password"}
+          >
+            {showLoginPassword ? (
+              <EyeOff className="h-4 w-4" />
+            ) : (
+              <Eye className="h-4 w-4" />
+            )}
+          </button>
+        </div>
       </div>
 
       {loginError && (
@@ -482,15 +500,29 @@ export default function HomePage() {
             <label className="mb-1 block text-xs font-semibold text-slate-700">
               Create Password *
             </label>
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={regForm.password}
-              onChange={(e) => setRegForm({ ...regForm, password: e.target.value })}
-              placeholder="Min 6 characters"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
-            />
+            <div className="relative">
+              <input
+                type={showRegPassword ? "text" : "password"}
+                required
+                minLength={6}
+                value={regForm.password}
+                onChange={(e) => setRegForm({ ...regForm, password: e.target.value })}
+                placeholder="Min 6 characters"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 pr-11 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+              />
+              <button
+                type="button"
+                onClick={() => setShowRegPassword((prev) => !prev)}
+                className="absolute right-3 top-2.5 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                aria-label={showRegPassword ? "Hide password" : "Show password"}
+              >
+                {showRegPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
           </div>
         </div>
 

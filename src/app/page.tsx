@@ -1278,12 +1278,18 @@ export default function HomePage() {
                 </p>
               </div>
 
-              <div className="my-5 rounded-2xl border-2 border-slate-200 bg-white p-4 shadow-md">
+              <div className="my-5 flex flex-col items-center gap-2 rounded-2xl border-2 border-slate-200 bg-white p-4 shadow-md">
                 <img
                   src={`https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(`${qrOrigin}/qr`)}`}
                   alt="Scan QR for PawCare Sign In or Direct Appointment"
                   className="h-48 w-48 rounded-lg"
                 />
+                <a
+                  href="/qr"
+                  className="mt-1 break-all text-xs font-bold text-emerald-700 underline underline-offset-2 hover:text-emerald-900"
+                >
+                  {qrOrigin}/qr
+                </a>
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-3">

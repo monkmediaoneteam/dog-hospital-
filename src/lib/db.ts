@@ -5,12 +5,13 @@ const globalForPg = globalThis as unknown as {
 };
 
 function getConnectionConfig() {
-  if (process.env.DATABASE_URL) {
+  const dbUrl = process.env.DATABASE_URL || process.env._DATABASE_URL;
+  if (dbUrl) {
     const isLocal =
-      process.env.DATABASE_URL.includes("localhost") ||
-      process.env.DATABASE_URL.includes("127.0.0.1");
+      dbUrl.includes("localhost") ||
+      dbUrl.includes("127.0.0.1");
     return {
-      connectionString: process.env.DATABASE_URL,
+      connectionString: dbUrl,
       ...(isLocal ? {} : { ssl: { rejectUnauthorized: false } }),
     };
   }

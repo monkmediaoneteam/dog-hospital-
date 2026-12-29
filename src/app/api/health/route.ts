@@ -4,13 +4,14 @@ import { pool } from "@/lib/db";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const hasDbUrl = Boolean(process.env.DATABASE_URL);
+  const dbUrl = process.env.DATABASE_URL || process.env._DATABASE_URL;
+  const hasDbUrl = Boolean(dbUrl);
   let host = "unset";
   let port = "unset";
 
-  if (process.env.DATABASE_URL) {
+  if (dbUrl) {
     try {
-      const u = new URL(process.env.DATABASE_URL);
+      const u = new URL(dbUrl);
       host = u.hostname;
       port = u.port || "5432";
     } catch {

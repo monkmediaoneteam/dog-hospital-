@@ -49,7 +49,7 @@ async function createDatabaseIfMissing() {
 }
 
 export async function runDbInit(pool: Pool): Promise<void> {
-  const dbUrl = process.env.DATABASE_URL || "";
+  const dbUrl = process.env.DATABASE_URL || process.env._DATABASE_URL || "";
   const isRemote =
     dbUrl.length > 0 &&
     !dbUrl.includes("localhost") &&

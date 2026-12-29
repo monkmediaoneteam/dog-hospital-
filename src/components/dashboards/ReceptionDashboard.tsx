@@ -925,6 +925,12 @@ export function ReceptionDashboard({ user }: { user: SessionUser }) {
                               EMERGENCY
                             </span>
                           )}
+                          {(a.client_registration_type === "manually" ||
+                            a.created_by_role === "manually") && (
+                            <span className="mt-1 inline-block rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-extrabold text-violet-800 ring-1 ring-violet-300">
+                              Manually
+                            </span>
+                          )}
                         </td>
                         <td className="py-3">
                           <p className="font-semibold text-slate-900">
@@ -1224,12 +1230,16 @@ export function ReceptionDashboard({ user }: { user: SessionUser }) {
                           </h3>
                           <span
                             className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
-                              c.registration_type === "walk_in"
+                              c.registration_type === "manually"
+                                ? "bg-violet-100 text-violet-800 ring-1 ring-violet-300"
+                                : c.registration_type === "walk_in"
                                 ? "bg-amber-50 text-amber-700 ring-1 ring-amber-200"
                                 : "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"
                             }`}
                           >
-                            {c.registration_type === "walk_in"
+                            {c.registration_type === "manually"
+                              ? "Manually"
+                              : c.registration_type === "walk_in"
                               ? "Walk-In"
                               : "Online"}
                           </span>

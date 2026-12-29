@@ -605,6 +605,12 @@ export function DoctorDashboard({ user }: { user: SessionUser }) {
                                 EMERGENCY
                               </span>
                             )}
+                            {(a.client_registration_type === "manually" ||
+                              a.created_by_role === "manually") && (
+                              <span className="inline-flex items-center rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-extrabold text-violet-800 ring-1 ring-violet-300">
+                                Manually
+                              </span>
+                            )}
                           </div>
                           <StatusBadge status={a.status} />
                         </div>

@@ -21,6 +21,8 @@ import {
   Microscope,
   Phone,
   PlayCircle,
+  Printer,
+  QrCode,
   Scissors,
   ShieldCheck,
   Sparkles,
@@ -184,6 +186,13 @@ export default function HomePage() {
   const [sessionUser, setSessionUser] = useState<SessionUser | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [authModal, setAuthModal] = useState<"login" | "signup" | null>(null);
+  const [qrOrigin, setQrOrigin] = useState("https://dog-hospital.forkrail.app");
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setQrOrigin(window.location.origin);
+    }
+  }, []);
 
   // Login state
   const [selectedRole, setSelectedRole] = useState<UserRole>("client");
@@ -212,7 +221,7 @@ export default function HomePage() {
     pet_gender: "Male" as "Male" | "Female",
     pet_weight_kg: 15,
     pet_allergies: "None known",
-    book_appointment: true,
+    book_appointment: false,
     problem_complaint: "",
     appointment_date: new Date().toISOString().slice(0, 10),
     appointment_time: "10:30 AM",
@@ -655,81 +664,6 @@ export default function HomePage() {
               />
             </div>
           </div>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <label className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-slate-800">
-            <input
-              type="checkbox"
-              checked={regForm.book_appointment}
-              onChange={(e) =>
-                setRegForm({ ...regForm, book_appointment: e.target.checked })
-              }
-              className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
-            />
-            Book an initial consultation with Dr. Dhruv Desai now
-          </label>
-
-          {regForm.book_appointment && (
-            <div className="mt-3 space-y-3">
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600">
-                  Reason / Symptoms *
-                </label>
-                <textarea
-                  rows={2}
-                  required={regForm.book_appointment}
-                  value={regForm.problem_complaint}
-                  onChange={(e) =>
-                    setRegForm({ ...regForm, problem_complaint: e.target.value })
-                  }
-                  placeholder="Describe symptoms, vaccination need, or wellness check..."
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-600"
-                />
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">
-                    Preferred Date
-                  </label>
-                  <input
-                    type="date"
-                    value={regForm.appointment_date}
-                    onChange={(e) =>
-                      setRegForm({ ...regForm, appointment_date: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-600"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">
-                    Preferred Time Slot
-                  </label>
-                  <select
-                    value={regForm.appointment_time}
-                    onChange={(e) =>
-                      setRegForm({ ...regForm, appointment_time: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-600"
-                  >
-                    {[
-                      "09:30 AM",
-                      "10:30 AM",
-                      "11:30 AM",
-                      "12:30 PM",
-                      "04:00 PM",
-                      "05:00 PM",
-                      "06:00 PM",
-                    ].map((t) => (
-                      <option key={t} value={t}>
-                        {t}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            </div>
-          )}
         </div>
 
         {regError && (
@@ -1308,13 +1242,9 @@ export default function HomePage() {
             ))}
           </div>
 
-          {/* Inline Registration & Login Cards */}
-          <div id="login" className="mt-14 grid gap-8 lg:grid-cols-12">
-            <div className="rounded-3xl border border-slate-200 bg-slate-50/60 p-6 sm:p-8 lg:col-span-7">
-              {renderSignUpForm()}
-            </div>
-
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:col-span-5">
+          {/* Inline Login & QR Quick Check-In Cards */}
+          <div id="login" className="mt-14 grid gap-8 lg:grid-cols-12 lg:items-stretch">
+            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:col-span-6">
               <div className="mb-5 flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
                   <KeyRound className="h-5 w-5" />
@@ -1329,6 +1259,50 @@ export default function HomePage() {
                 </div>
               </div>
               {renderLoginForm(false)}
+            </div>
+
+            {/* Right Side: QR Code Quick Check-In Card */}
+            <div className="flex flex-col items-center justify-between rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50/70 via-white to-slate-50 p-6 text-center shadow-sm sm:p-8 lg:col-span-6">
+              <div className="flex flex-col items-center">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
+                  <QrCode className="h-3.5 w-3.5" />
+                  Scan QR for Instant Check-In
+                </span>
+                <h3 className="mt-3 text-xl font-extrabold text-slate-900">
+                  Quick QR Appointment Scanner
+                </h3>
+                <p className="mt-1 max-w-sm text-xs text-slate-600">
+                  Scan this QR code on your phone to choose{" "}
+                  <strong>Sign In</strong> or book a{" "}
+                  <strong>Direct Appointment (No Password)</strong>.
+                </p>
+              </div>
+
+              <div className="my-5 rounded-2xl border-2 border-slate-200 bg-white p-4 shadow-md">
+                <img
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(`${qrOrigin}/qr`)}`}
+                  alt="Scan QR for PawCare Sign In or Direct Appointment"
+                  className="h-48 w-48 rounded-lg"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <a
+                  href="/qr"
+                  className="hover-btn-glow inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700"
+                >
+                  <QrCode className="h-4 w-4" />
+                  Open QR Page
+                </a>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  <Printer className="h-4 w-4" />
+                  Print QR
+                </button>
+              </div>
             </div>
           </div>
         </div>

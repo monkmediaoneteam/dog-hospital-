@@ -27,7 +27,7 @@ export interface ClientRecord {
   email: string;
   address: string;
   emergency_contact: string;
-  registration_type?: "online" | "walk_in";
+  registration_type?: "online" | "walk_in" | "manually";
   membership_tier?: string;
   membership_status?: string;
   membership_joined_at?: string;
@@ -51,7 +51,7 @@ export interface PetRecord {
   medical_history: string;
   allergies: string;
   problem_complaint?: string;
-  registration_type?: "online" | "walk_in";
+  registration_type?: "online" | "walk_in" | "manually";
   client_name?: string;
   client_code?: string;
   client_address?: string;
@@ -100,7 +100,7 @@ export interface AppointmentRecord {
   pet_medical_history?: string;
   pet_allergies?: string;
   pet_problem_complaint?: string;
-  client_registration_type?: "online" | "walk_in";
+  client_registration_type?: "online" | "walk_in" | "manually";
   doctor_name?: string;
   doctor_specialization?: string;
 }

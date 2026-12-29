@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   BellRing,
   CalendarCheck,
@@ -129,6 +129,8 @@ export function ReceptionDashboard({ user }: { user: SessionUser }) {
     created_at: string;
   } | null>(null);
   const [audioUnlocked, setAudioUnlocked] = useState(false);
+  const acknowledgedIdsRef = useRef<Set<number>>(new Set());
+  const isAckingRef = useRef(false);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -159,6 +161,9 @@ export function ReceptionDashboard({ user }: { user: SessionUser }) {
       try {
         const data = JSON.parse(event.data);
         if (data.type === "alert" && data.alert) {
+          if (acknowledgedIdsRef.current.has(data.alert.id) || isAckingRef.current) {
+            return;
+          }
           setActiveAlert(data.alert);
           startRingtoneLoop().then((ok) => {
             if (ok) setAudioUnlocked(true);
@@ -173,12 +178,13 @@ export function ReceptionDashboard({ user }: { user: SessionUser }) {
     };
 
     const pollInterval = setInterval(async () => {
+      if (isAckingRef.current) return;
       try {
         const res = await fetch("/api/reception-alerts", { cache: "no-store" });
-        if (!res.ok) return;
+        if (!res.ok || isAckingRef.current) return;
         const data = await res.json();
         const latest = data.alerts?.[0];
-        if (latest) {
+        if (latest && !acknowledgedIdsRef.current.has(latest.id)) {
           setActiveAlert((prev) => {
             if (!prev || prev.id !== latest.id) {
               startRingtoneLoop().then((ok) => {
@@ -187,7 +193,7 @@ export function ReceptionDashboard({ user }: { user: SessionUser }) {
             }
             return latest;
           });
-        } else {
+        } else if (!latest) {
           stopRingtoneLoop();
           setActiveAlert(null);
         }
@@ -205,12 +211,20 @@ export function ReceptionDashboard({ user }: { user: SessionUser }) {
   const handleAcknowledgeAlert = async () => {
     stopRingtoneLoop();
     const alertId = activeAlert?.id;
+    if (alertId) {
+      acknowledgedIdsRef.current.add(alertId);
+    }
+    isAckingRef.current = true;
     setActiveAlert(null);
-    await fetch("/api/reception-alerts", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ alertId }),
-    });
+    try {
+      await fetch("/api/reception-alerts", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ alertId }),
+      });
+    } finally {
+      isAckingRef.current = false;
+    }
   };
 
   const loadData = useCallback(async (silent = false) => {

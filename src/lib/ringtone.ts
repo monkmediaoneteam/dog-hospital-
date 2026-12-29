@@ -147,4 +147,9 @@ export function stopRingtoneLoop(): void {
     stopFn();
   }
   activeStopCallbacks = [];
+  if (sharedAudioCtx) {
+    const ctxToClose = sharedAudioCtx;
+    sharedAudioCtx = null;
+    ctxToClose.close().catch(() => {});
+  }
 }

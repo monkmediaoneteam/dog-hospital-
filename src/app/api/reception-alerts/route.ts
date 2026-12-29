@@ -92,20 +92,12 @@ export async function PATCH(req: NextRequest) {
   const parsed = ackSchema.safeParse(body);
   const alertId = parsed.success ? parsed.data.alertId : undefined;
 
-  if (alertId) {
-    await query(
-      `UPDATE reception_alerts
-       SET status = 'acknowledged', acknowledged_at = NOW()
-       WHERE id = $1`,
-      [alertId]
-    );
-  } else {
-    await query(
-      `UPDATE reception_alerts
-       SET status = 'acknowledged', acknowledged_at = NOW()
-       WHERE status = 'active'`
-    );
-  }
+  // Deactivate all active alerts so no stale call keeps ringing
+  await query(
+    `UPDATE reception_alerts
+     SET status = 'acknowledged', acknowledged_at = NOW()
+     WHERE status = 'active'`
+  );
 
   await touchSync();
   receptionAlertEmitter.emit("event", { type: "acknowledged", alertId });

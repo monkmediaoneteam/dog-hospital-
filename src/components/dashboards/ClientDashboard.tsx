@@ -776,18 +776,6 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
                                   {pet.weight_kg} kg
                                 </strong>
                               </div>
-                              <div>
-                                <span className="text-slate-400">Allergies:</span>{" "}
-                                <strong className="text-rose-600">
-                                  {pet.allergies || "None"}
-                                </strong>
-                              </div>
-                              <div>
-                                <span className="text-slate-400">Microchip:</span>{" "}
-                                <strong className="text-slate-800">
-                                  {pet.microchip_id || "—"}
-                                </strong>
-                              </div>
                             </div>
                           </>
                         )}

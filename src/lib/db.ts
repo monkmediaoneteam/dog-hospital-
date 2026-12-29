@@ -4,9 +4,26 @@ const globalForPg = globalThis as unknown as {
   pgPool?: Pool;
 };
 
+function normalizeDbUrl(raw: string): string {
+  const schemeIdx = raw.indexOf("://");
+  const lastAt = raw.lastIndexOf("@");
+  if (schemeIdx === -1 || lastAt === -1) return raw;
+  const creds = raw.slice(schemeIdx + 3, lastAt);
+  const colonIdx = creds.indexOf(":");
+  if (colonIdx === -1) return raw;
+  const user = creds.slice(0, colonIdx);
+  const pass = creds.slice(colonIdx + 1);
+  // If password contains unencoded '@' or '#', encode it safely
+  if (pass.includes("@") || pass.includes("#") || pass.includes("?")) {
+    return `${raw.slice(0, schemeIdx + 3)}${user}:${encodeURIComponent(pass)}${raw.slice(lastAt)}`;
+  }
+  return raw;
+}
+
 function getConnectionConfig() {
-  const dbUrl = process.env.DATABASE_URL || process.env._DATABASE_URL;
-  if (dbUrl) {
+  const rawUrl = process.env.DATABASE_URL || process.env._DATABASE_URL;
+  if (rawUrl) {
+    const dbUrl = normalizeDbUrl(rawUrl);
     const isLocal =
       dbUrl.includes("localhost") ||
       dbUrl.includes("127.0.0.1");

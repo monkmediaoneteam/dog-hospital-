@@ -72,21 +72,18 @@ function StaffLoginInner() {
     STAFF_ROLES.find((r) => r.role === initialRole) ?? STAFF_ROLES[0];
 
   const [selectedRole, setSelectedRole] = useState<StaffRole>(initialRole);
-  const [identifier, setIdentifier] = useState(initialCard.demoId);
-  const [password, setPassword] = useState(initialCard.demoPass);
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (lockedRole) {
-      const card = STAFF_ROLES.find((r) => r.role === lockedRole);
-      if (card) {
-        setSelectedRole(lockedRole);
-        setIdentifier(card.demoId);
-        setPassword(card.demoPass);
-        setError("");
-      }
+      setSelectedRole(lockedRole);
+      setIdentifier("");
+      setPassword("");
+      setError("");
     }
   }, [lockedRole]);
 
@@ -95,12 +92,9 @@ function StaffLoginInner() {
 
   const handleSelectRole = (role: StaffRole) => {
     setSelectedRole(role);
-    const card = STAFF_ROLES.find((r) => r.role === role);
-    if (card) {
-      setIdentifier(card.demoId);
-      setPassword(card.demoPass);
-      setError("");
-    }
+    setIdentifier("");
+    setPassword("");
+    setError("");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -195,8 +189,10 @@ function StaffLoginInner() {
             <input
               type="email"
               required
+              autoComplete="off"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
+              placeholder="Enter staff email"
               className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
             />
           </div>
@@ -209,8 +205,10 @@ function StaffLoginInner() {
               <input
                 type={showPassword ? "text" : "password"}
                 required
+                autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
                 className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 pr-11 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
               />
               <button

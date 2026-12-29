@@ -196,8 +196,8 @@ export default function HomePage() {
 
   // Login state
   const [selectedRole, setSelectedRole] = useState<UserRole>("client");
-  const [identifier, setIdentifier] = useState("CL-1001");
-  const [password, setPassword] = useState("Client@123");
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showRegPassword, setShowRegPassword] = useState(false);
   const [loginError, setLoginError] = useState("");
@@ -248,12 +248,9 @@ export default function HomePage() {
 
   const handleSelectRole = (role: UserRole) => {
     setSelectedRole(role);
-    const card = ROLE_CARDS.find((r) => r.role === role);
-    if (card) {
-      setIdentifier(card.demoId);
-      setPassword(card.demoPass);
-      setLoginError("");
-    }
+    setIdentifier("");
+    setPassword("");
+    setLoginError("");
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -337,9 +334,10 @@ export default function HomePage() {
         <input
           type="text"
           required
+          autoComplete="off"
           value={identifier}
           onChange={(e) => setIdentifier(e.target.value)}
-          placeholder="CL-1001 or your@email.com"
+          placeholder="Enter Client ID or Email"
           className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
         />
       </div>
@@ -352,9 +350,10 @@ export default function HomePage() {
           <input
             type={showLoginPassword ? "text" : "password"}
             required
+            autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
+            placeholder="Enter your password"
             className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 pr-11 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
           />
           <button

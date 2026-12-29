@@ -10,6 +10,7 @@ import {
   FilePlus2,
   FileText,
   Lock,
+  MessageCircle,
   Pill,
   Plus,
   Printer,
@@ -28,6 +29,7 @@ import {
   printDischargeSummaryPdf,
   printPrescriptionPdf,
 } from "@/lib/printDocuments";
+import { buildWhatsAppVisitUrl } from "@/lib/whatsapp";
 import type {
   AppointmentRecord,
   AppointmentStatus,
@@ -744,6 +746,27 @@ export function DoctorDashboard({ user }: { user: SessionUser }) {
                           <FilePlus2 className="h-3.5 w-3.5" />
                           Upload Medical Report
                         </button>
+                        {selectedApt.status === "completed" && (
+                          <a
+                            href={buildWhatsAppVisitUrl({
+                              phone: selectedApt.client_phone,
+                              clientName: selectedApt.client_name,
+                              clientCode: selectedApt.client_code,
+                              petName: selectedApt.pet_name,
+                              appointmentCode: selectedApt.appointment_code,
+                              doctorName:
+                                selectedApt.doctor_name ||
+                                doctorProfile?.full_name ||
+                                user.fullName,
+                            })}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-emerald-700"
+                          >
+                            <MessageCircle className="h-3.5 w-3.5" />
+                            Send WhatsApp Thank You
+                          </a>
+                        )}
                       </div>
                     </div>
 

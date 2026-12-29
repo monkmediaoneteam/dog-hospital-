@@ -8,6 +8,7 @@ import {
   Dog,
   Edit3,
   LayoutDashboard,
+  MessageCircle,
   Plus,
   Search,
   Stethoscope,
@@ -26,6 +27,7 @@ import {
   stopRingtoneLoop,
   unlockAlertAudio,
 } from "@/lib/ringtone";
+import { buildWhatsAppVisitUrl } from "@/lib/whatsapp";
 import type {
   AppointmentRecord,
   AppointmentStatus,
@@ -982,6 +984,25 @@ export function ReceptionDashboard({ user }: { user: SessionUser }) {
                               <option value="completed">Completed</option>
                               <option value="cancelled">Cancelled</option>
                             </select>
+                            {a.status === "completed" && (
+                              <a
+                                href={buildWhatsAppVisitUrl({
+                                  phone: a.client_phone,
+                                  clientName: a.client_name,
+                                  clientCode: a.client_code,
+                                  petName: a.pet_name,
+                                  appointmentCode: a.appointment_code,
+                                  doctorName: a.doctor_name,
+                                })}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white shadow-xs hover:bg-emerald-700"
+                                title="Send Thank You & Prescription Link on WhatsApp"
+                              >
+                                <MessageCircle className="h-3.5 w-3.5" />
+                                WhatsApp
+                              </a>
+                            )}
                           </div>
                         </td>
                       </tr>

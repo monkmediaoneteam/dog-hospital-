@@ -1106,77 +1106,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Doctor Profile Section */}
-      <section id="doctor" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-        <div className="grid items-center gap-10 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <div className="group overflow-hidden rounded-2xl bg-slate-100">
-              <img
-                src="/images/dr-dhruv-desai.jpg"
-                alt="Dr. Dhruv Desai — Chief Veterinarian"
-                className="h-80 w-full object-cover object-top transition-transform duration-700 group-hover:scale-105 sm:h-96"
-              />
-            </div>
-          </div>
-          <div className="lg:col-span-7">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-              <Award className="h-3.5 w-3.5" />
-              Chief Veterinarian &amp; Medical Director
-            </span>
-            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">
-              Meet Dr. Dhruv Desai
-            </h2>
-            <p className="mt-1 text-sm font-semibold text-emerald-700">
-              BVSc &amp; AH, MVSc (Veterinary Surgery &amp; Radiology) • 9+ Years Experience
-            </p>
-            <p className="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
-              Dr. Dhruv Desai founded PawCare with a single mission: delivering fear-free,
-              evidence-based medical care exclusively tailored for dogs. Trained in advanced
-              soft-tissue surgery, orthopedics, and canine internal medicine, he personally
-              oversees surgical protocols, ICU recovery, and complex diagnostic cases.
-            </p>
-
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              <div className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50 p-3.5">
-                <Stethoscope className="mt-0.5 h-5 w-5 text-emerald-600" />
-                <div>
-                  <p className="text-sm font-bold text-slate-900">Canine Surgery &amp; Ortho</p>
-                  <p className="text-xs text-slate-500">
-                    Minimally invasive procedures &amp; fracture repair
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50 p-3.5">
-                <Clock className="mt-0.5 h-5 w-5 text-emerald-600" />
-                <div>
-                  <p className="text-sm font-bold text-slate-900">Consultation Hours</p>
-                  <p className="text-xs text-slate-500">
-                    Mon – Sun • 9:30 AM – 1:30 PM &amp; 4:00 PM – 8:00 PM
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => setAuthModal("signup")}
-                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
-              >
-                <Calendar className="h-4 w-4" />
-                Book with Dr. Dhruv
-              </button>
-              <a
-                href="#services"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                Explore Services
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Hospital Introduction Section */}
       <section id="about" className="bg-white py-16 border-y border-slate-200/70">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -1247,6 +1176,77 @@ export default function HomePage() {
                   Annual wellness plans, priority slots, and multi-pet family profiles under one login.
                 </p>
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Doctor Profile Section */}
+      <section id="doctor" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+        <div className="grid items-center gap-10 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <div className="group overflow-hidden rounded-2xl bg-slate-100">
+              <img
+                src="/images/dr-dhruv-desai.jpg"
+                alt="Dr. Dhruv Desai — Chief Veterinarian"
+                className="h-80 w-full object-cover object-top transition-transform duration-700 group-hover:scale-105 sm:h-96"
+              />
+            </div>
+          </div>
+          <div className="lg:col-span-7">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+              <Award className="h-3.5 w-3.5" />
+              Chief Veterinarian &amp; Medical Director
+            </span>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">
+              Meet Dr. Dhruv Desai
+            </h2>
+            <p className="mt-1 text-sm font-semibold text-emerald-700">
+              BVSc &amp; AH, MVSc (Veterinary Surgery &amp; Radiology) • 9+ Years Experience
+            </p>
+            <p className="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+              Dr. Dhruv Desai founded PawCare with a single mission: delivering fear-free,
+              evidence-based medical care exclusively tailored for dogs. Trained in advanced
+              soft-tissue surgery, orthopedics, and canine internal medicine, he personally
+              oversees surgical protocols, ICU recovery, and complex diagnostic cases.
+            </p>
+
+            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              <div className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50 p-3.5">
+                <Stethoscope className="mt-0.5 h-5 w-5 text-emerald-600" />
+                <div>
+                  <p className="text-sm font-bold text-slate-900">Canine Surgery &amp; Ortho</p>
+                  <p className="text-xs text-slate-500">
+                    Minimally invasive procedures &amp; fracture repair
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50 p-3.5">
+                <Clock className="mt-0.5 h-5 w-5 text-emerald-600" />
+                <div>
+                  <p className="text-sm font-bold text-slate-900">Consultation Hours</p>
+                  <p className="text-xs text-slate-500">
+                    Mon – Sun • 9:30 AM – 1:30 PM &amp; 4:00 PM – 8:00 PM
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => setAuthModal("signup")}
+                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+              >
+                <Calendar className="h-4 w-4" />
+                Book with Dr. Dhruv
+              </button>
+              <a
+                href="#services"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Explore Services
+              </a>
             </div>
           </div>
         </div>

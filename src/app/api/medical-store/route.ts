@@ -139,23 +139,30 @@ export async function PATCH(req: NextRequest) {
   }
 
   const { prescriptionId, status } = parsed.data;
-  const res = await query(
-    `UPDATE prescriptions
-     SET medical_store_status = $1,
-         dispensed_at = CASE WHEN $1 = 'done' THEN NOW() ELSE NULL END,
-         updated_at = NOW()
-     WHERE id = $2
-     RETURNING id, medical_store_status, dispensed_at`,
-    [status, prescriptionId]
-  );
-
-  if (!res.rows[0]) {
-    return NextResponse.json(
-      { error: "Prescription not found" },
-      { status: 404 }
+  try {
+    const res = await query(
+      `UPDATE prescriptions
+       SET medical_store_status = $1::text,
+           dispensed_at = CASE WHEN $1::text = 'done' THEN NOW() ELSE NULL END,
+           updated_at = NOW()
+       WHERE id = $2
+       RETURNING id, medical_store_status, dispensed_at`,
+      [status, prescriptionId]
     );
-  }
 
-  await touchSync();
-  return NextResponse.json({ order: res.rows[0] });
+    if (!res.rows[0]) {
+      return NextResponse.json(
+        { error: "Prescription not found" },
+        { status: 404 }
+      );
+    }
+
+    await touchSync();
+    return NextResponse.json({ order: res.rows[0] });
+  } catch (err) {
+    console.error("Failed to update medical store status:", err);
+    const message =
+      err instanceof Error ? err.message : "Database error while updating status";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
 }

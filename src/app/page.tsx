@@ -1289,12 +1289,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Puppy & Dog Vaccination Schedule Timeline */}
+      {/* Puppy & Dog Vaccination Schedule Vertical Timeline */}
       <section
         id="vaccination-schedule"
         className="border-t border-slate-200 bg-gradient-to-b from-emerald-50/50 via-white to-slate-50 py-16"
       >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-800">
               <Syringe className="h-3.5 w-3.5" />
@@ -1310,86 +1310,67 @@ export default function HomePage() {
           </div>
 
           <div className="relative mt-12">
-            {/* Horizontal Timeline Connector (Desktop) */}
+            {/* Vertical Timeline Spine */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute left-10 right-10 top-8 hidden h-1 rounded-full bg-gradient-to-r from-emerald-200 via-emerald-400 to-teal-300 lg:block"
+              className="pointer-events-none absolute bottom-6 left-5 top-6 w-1 rounded-full bg-gradient-to-b from-emerald-300 via-emerald-500 to-teal-400 sm:left-6"
             />
 
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="space-y-5">
               {VACCINATION_SCHEDULE.map((item) => (
                 <div
                   key={item.step}
-                  className="hover-card-lift group relative flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition-all duration-300 hover:border-emerald-400 hover:shadow-lg hover:shadow-emerald-900/5"
+                  className="group relative flex items-start gap-4 sm:gap-6"
                 >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="relative z-10 inline-flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-emerald-200 bg-emerald-50 text-xs font-extrabold text-emerald-700 transition-all duration-300 group-hover:scale-110 group-hover:border-emerald-600 group-hover:bg-emerald-600 group-hover:text-white">
-                        {item.step}
-                      </span>
-                      <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600 transition-colors group-hover:bg-emerald-50 group-hover:text-emerald-700">
-                        {item.badge}
-                      </span>
-                    </div>
-
-                    <div className="mt-4">
-                      <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-600">
-                        {item.age}
-                      </p>
-                      <h3 className="mt-1 text-base font-bold text-slate-900 transition-colors group-hover:text-emerald-800">
-                        {item.title}
-                      </h3>
-                    </div>
-
-                    <div className="mt-3 rounded-xl border border-emerald-100 bg-emerald-50/60 px-3 py-2 text-xs font-semibold text-emerald-900 transition-colors group-hover:bg-emerald-50">
-                      {item.vaccines}
-                    </div>
-
-                    <p className="mt-3 text-[11px] font-semibold text-slate-500">
-                      Protects against:{" "}
-                      <span className="font-medium text-slate-700">{item.protects}</span>
-                    </p>
-                    <p className="mt-2 text-xs leading-relaxed text-slate-600">
-                      {item.detail}
-                    </p>
+                  {/* Step Circle on Vertical Line */}
+                  <div className="relative z-10 mt-5 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 border-emerald-200 bg-white text-xs font-extrabold text-emerald-700 shadow-xs transition-all duration-300 group-hover:scale-110 group-hover:border-emerald-600 group-hover:bg-emerald-600 group-hover:text-white sm:h-12 sm:w-12">
+                    {item.step}
                   </div>
 
-                  <div className="mt-4 border-t border-slate-100 pt-3">
-                    <a
-                      href="/qr"
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs font-bold text-emerald-700 transition-all duration-200 group-hover:border-emerald-600 group-hover:bg-emerald-600 group-hover:text-white"
-                    >
-                      <Calendar className="h-3.5 w-3.5" />
-                      Book Vaccination
-                    </a>
+                  {/* Vertical Timeline Card */}
+                  <div className="hover-card-lift flex-1 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition-all duration-300 group-hover:border-emerald-400 group-hover:shadow-lg group-hover:shadow-emerald-900/5 sm:p-6">
+                    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+                      <div className="space-y-2 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-600">
+                            {item.age}
+                          </span>
+                          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600 transition-colors group-hover:bg-emerald-50 group-hover:text-emerald-700">
+                            {item.badge}
+                          </span>
+                        </div>
+
+                        <h3 className="text-lg font-bold text-slate-900 transition-colors group-hover:text-emerald-800">
+                          {item.title}
+                        </h3>
+
+                        <div className="inline-block rounded-xl border border-emerald-100 bg-emerald-50/70 px-3.5 py-2 text-xs font-semibold text-emerald-900 transition-colors group-hover:bg-emerald-50">
+                          {item.vaccines}
+                        </div>
+
+                        <p className="text-xs font-semibold text-slate-500">
+                          Protects against:{" "}
+                          <span className="font-medium text-slate-700">{item.protects}</span>
+                        </p>
+                        <p className="text-xs leading-relaxed text-slate-600">
+                          {item.detail}
+                        </p>
+                      </div>
+
+                      <div className="shrink-0 sm:pt-1">
+                        <a
+                          href="/qr"
+                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-xs font-bold text-emerald-700 transition-all duration-200 group-hover:border-emerald-600 group-hover:bg-emerald-600 group-hover:text-white sm:w-auto"
+                        >
+                          <Calendar className="h-3.5 w-3.5" />
+                          Book Vaccination
+                        </a>
+                      </div>
+                    </div>
                   </div>
                 </div>
               ))}
             </div>
-          </div>
-
-          <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-2xl border border-emerald-200 bg-white px-6 py-4 shadow-xs sm:flex-row">
-            <div className="flex items-center gap-3 text-sm text-slate-700">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                <ShieldCheck className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="font-bold text-slate-900">
-                  Official Signed Vaccination Booklet Included
-                </p>
-                <p className="text-xs text-slate-500">
-                  Every vaccine dose is synced to your Client ID (`CL-XXXX`) with batch details &amp; next due date.
-                </p>
-              </div>
-            </div>
-            <a
-              href="/qr"
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700"
-            >
-              <Syringe className="h-4 w-4" />
-              Book Vaccination Now
-              <ArrowRight className="h-4 w-4" />
-            </a>
           </div>
         </div>
       </section>

@@ -168,6 +168,22 @@ export function printPrescriptionPdf(
         <div class="label">Prescription Date</div>
         <div class="val">${new Date(rx.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</div>
       </div>
+      ${
+        rx.weight_kg != null || rx.temperature_f != null
+          ? `<div>
+              <div class="label">Recorded Vitals</div>
+              <div class="val">${rx.weight_kg != null ? `${escapeHtml(rx.weight_kg)} kg` : "—"}${rx.temperature_f != null ? ` • ${escapeHtml(rx.temperature_f)}°F` : ""}</div>
+            </div>`
+          : ""
+      }
+      ${
+        rx.follow_up_date
+          ? `<div>
+              <div class="label">Next Follow-up Date</div>
+              <div class="val">${escapeHtml(rx.follow_up_date)}</div>
+            </div>`
+          : ""
+      }
     </div>
 
     <h2>Diagnosis</h2>

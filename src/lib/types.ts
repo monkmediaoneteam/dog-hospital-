@@ -127,6 +127,9 @@ export interface PrescriptionRecord {
   is_visible_to_client: boolean;
   medical_store_status?: "pending" | "done";
   dispensed_at?: string | null;
+  weight_kg?: number | null;
+  temperature_f?: number | null;
+  follow_up_date?: string | null;
   created_at: string;
   pet_name?: string;
   doctor_name?: string;

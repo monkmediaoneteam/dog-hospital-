@@ -5,6 +5,7 @@ import {
   BedDouble,
   BookOpen,
   Calendar,
+  CalendarClock,
   CalendarPlus,
   Camera,
   Crown,
@@ -23,6 +24,7 @@ import {
 } from "lucide-react";
 import { DashboardShell, type NavItem } from "@/components/DashboardShell";
 import { StatusBadge } from "@/components/StatusBadge";
+import { VitalsTrendChart } from "@/components/VitalsTrendChart";
 import { useLiveSync } from "@/hooks/useLiveSync";
 import {
   printDischargeSummaryPdf,
@@ -521,6 +523,14 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
                 </div>
               )}
 
+              {pets.map((pet) => (
+                <VitalsTrendChart
+                  key={`vitals-${pet.id}`}
+                  petName={pet.name}
+                  prescriptions={prescriptions.filter((rx) => rx.pet_id === pet.id)}
+                />
+              ))}
+
               {showAddPet && (
                 <form
                   onSubmit={handleAddPet}
@@ -1017,6 +1027,13 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
               <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-800">
                 Showing your pet&apos;s prescribed medications and home care guidance.
               </div>
+              {pets.map((pet) => (
+                <VitalsTrendChart
+                  key={`rx-vitals-${pet.id}`}
+                  petName={pet.name}
+                  prescriptions={prescriptions.filter((rx) => rx.pet_id === pet.id)}
+                />
+              ))}
               {prescriptions.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
                   <Pill className="mx-auto h-9 w-9 text-emerald-500" />
@@ -1047,6 +1064,26 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
                           Prescribed by {rx.doctor_name} •{" "}
                           {new Date(rx.created_at).toLocaleDateString()}
                         </p>
+                        {(rx.weight_kg != null || rx.temperature_f != null || rx.follow_up_date) && (
+                          <div className="mt-2 flex flex-wrap gap-2 text-xs font-semibold">
+                            {rx.weight_kg != null && (
+                              <span className="rounded-lg bg-emerald-50 px-2.5 py-1 text-emerald-700">
+                                Weight: {rx.weight_kg} kg
+                              </span>
+                            )}
+                            {rx.temperature_f != null && (
+                              <span className="rounded-lg bg-amber-50 px-2.5 py-1 text-amber-700">
+                                Temp: {rx.temperature_f}°F
+                              </span>
+                            )}
+                            {rx.follow_up_date && (
+                              <span className="inline-flex items-center gap-1 rounded-lg bg-sky-50 px-2.5 py-1 text-sky-700">
+                                <CalendarClock className="h-3.5 w-3.5" />
+                                Next Follow-up: {rx.follow_up_date}
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
                         <span

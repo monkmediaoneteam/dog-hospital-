@@ -59,10 +59,15 @@ export async function runDbInit(pool: Pool): Promise<void> {
     await createDatabaseIfMissing();
   }
 
-  // Fast path: if tables and users already exist (e.g. Supabase), skip schema/seed
+  // Fast path: if tables and users already exist (e.g. Supabase), ensure incremental columns & return
   try {
     const check = await pool.query("SELECT 1 FROM users LIMIT 1");
     if ((check.rowCount ?? 0) > 0) {
+      await pool.query(`
+        ALTER TABLE prescriptions ADD COLUMN IF NOT EXISTS weight_kg NUMERIC(5,2);
+        ALTER TABLE prescriptions ADD COLUMN IF NOT EXISTS temperature_f NUMERIC(5,2);
+        ALTER TABLE prescriptions ADD COLUMN IF NOT EXISTS follow_up_date DATE;
+      `);
       return;
     }
   } catch {

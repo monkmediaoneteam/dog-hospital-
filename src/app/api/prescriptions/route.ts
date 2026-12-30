@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAuth } from "@/lib/auth";
 import { pool, query, touchSync } from "@/lib/db";
+import { ensureDbReady } from "@/db/init";
 
 const medicationSchema = z.object({
   medication_name: z.string().trim().min(1, "Medication name is required"),
@@ -19,10 +20,25 @@ const createPrescriptionSchema = z.object({
   client_guidance: z.string().trim().optional().default(""),
   is_visible_to_client: z.boolean().optional().default(true),
   mark_completed: z.boolean().optional().default(true),
+  weight_kg: z.preprocess(
+    (v) => (v === "" || v === null || v === undefined ? null : Number(v)),
+    z.number().min(0.1).max(150).nullable().optional()
+  ),
+  temperature_f: z.preprocess(
+    (v) => (v === "" || v === null || v === undefined ? null : Number(v)),
+    z.number().min(90).max(115).nullable().optional()
+  ),
+  follow_up_date: z
+    .string()
+    .trim()
+    .optional()
+    .nullable()
+    .transform((v) => (v ? v : null)),
   medications: z.array(medicationSchema).min(1, "Add at least one medication"),
 });
 
 export async function GET(req: NextRequest) {
+  await ensureDbReady(pool);
   const { session, errorResponse } = await requireAuth();
   if (errorResponse || !session) return errorResponse ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -50,7 +66,10 @@ export async function GET(req: NextRequest) {
   const rxRes = await query<{ id: number } & Record<string, unknown>>(
     `SELECT pr.id, pr.appointment_id, pr.pet_id, pr.doctor_id,
             pr.diagnosis, ${internalNotesCol} pr.client_guidance,
-            pr.is_visible_to_client, pr.medical_store_status, pr.dispensed_at, pr.created_at,
+            pr.is_visible_to_client, pr.medical_store_status, pr.dispensed_at,
+            pr.weight_kg, pr.temperature_f,
+            TO_CHAR(pr.follow_up_date, 'YYYY-MM-DD') AS follow_up_date,
+            pr.created_at,
             p.name AS pet_name,
             p.breed AS pet_breed,
             p.age_years AS pet_age_years,
@@ -95,6 +114,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  await ensureDbReady(pool);
   const { session, errorResponse } = await requireAuth(["doctor"]);
   if (errorResponse || !session) return errorResponse ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -114,9 +134,9 @@ export async function POST(req: NextRequest) {
     await dbClient.query("BEGIN");
 
     const rxRes = await dbClient.query(
-      `INSERT INTO prescriptions (appointment_id, pet_id, doctor_id, diagnosis, treatment_notes, client_guidance, is_visible_to_client)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
-       RETURNING *`,
+      `INSERT INTO prescriptions (appointment_id, pet_id, doctor_id, diagnosis, treatment_notes, client_guidance, is_visible_to_client, weight_kg, temperature_f, follow_up_date)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+       RETURNING *, TO_CHAR(follow_up_date, 'YYYY-MM-DD') AS follow_up_date`,
       [
         d.appointment_id,
         d.pet_id,
@@ -125,9 +145,19 @@ export async function POST(req: NextRequest) {
         d.treatment_notes,
         d.client_guidance,
         d.is_visible_to_client,
+        d.weight_kg ?? null,
+        d.temperature_f ?? null,
+        d.follow_up_date ?? null,
       ]
     );
     const rx = rxRes.rows[0];
+
+    if (d.weight_kg && d.weight_kg > 0) {
+      await dbClient.query(
+        `UPDATE pets SET weight_kg = $1, updated_at = NOW() WHERE id = $2`,
+        [d.weight_kg, d.pet_id]
+      );
+    }
     const meds = [];
 
     for (const m of d.medications) {

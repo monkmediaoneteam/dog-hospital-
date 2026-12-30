@@ -24,6 +24,7 @@ import { DashboardShell, type NavItem } from "@/components/DashboardShell";
 import { StatusBadge } from "@/components/StatusBadge";
 import { DoctorStaffPanel } from "@/components/dashboards/DoctorStaffPanel";
 import { StatusBarChart } from "@/components/MiniChart";
+import { VitalsTrendChart } from "@/components/VitalsTrendChart";
 import { useLiveSync } from "@/hooks/useLiveSync";
 import {
   printDischargeSummaryPdf,
@@ -78,6 +79,9 @@ export function DoctorDashboard({ user }: { user: SessionUser }) {
   const [diagnosis, setDiagnosis] = useState("");
   const [treatmentNotes, setTreatmentNotes] = useState("");
   const [clientGuidance, setClientGuidance] = useState("");
+  const [weightKg, setWeightKg] = useState("");
+  const [temperatureF, setTemperatureF] = useState("");
+  const [followUpDate, setFollowUpDate] = useState("");
   const [isVisibleToClient, setIsVisibleToClient] = useState(true);
   const [markCompleted, setMarkCompleted] = useState(true);
   const [medications, setMedications] = useState<MedicationItem[]>([
@@ -282,6 +286,9 @@ export function DoctorDashboard({ user }: { user: SessionUser }) {
         diagnosis,
         treatment_notes: treatmentNotes,
         client_guidance: clientGuidance,
+        weight_kg: weightKg ? Number(weightKg) : null,
+        temperature_f: temperatureF ? Number(temperatureF) : null,
+        follow_up_date: followUpDate || null,
         is_visible_to_client: isVisibleToClient,
         mark_completed: markCompleted,
         medications,
@@ -296,6 +303,9 @@ export function DoctorDashboard({ user }: { user: SessionUser }) {
     setDiagnosis("");
     setTreatmentNotes("");
     setClientGuidance("");
+    setWeightKg("");
+    setTemperatureF("");
+    setFollowUpDate("");
     setMedications([
       {
         medication_name: "",
@@ -776,6 +786,12 @@ export function DoctorDashboard({ user }: { user: SessionUser }) {
                       </div>
                     </div>
 
+                    {/* Weight & Temperature Trend Graph */}
+                    <VitalsTrendChart
+                      petName={selectedApt.pet_name || "Patient"}
+                      prescriptions={selectedPetPrescriptions}
+                    />
+
                     {/* Previous Reports & Prescriptions */}
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -812,6 +828,25 @@ export function DoctorDashboard({ user }: { user: SessionUser }) {
                                     .map((m) => `${m.medication_name} (${m.dosage})`)
                                     .join(", ")}
                                 </p>
+                                {(rx.weight_kg != null || rx.temperature_f != null || rx.follow_up_date) && (
+                                  <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                                    {rx.weight_kg != null && (
+                                      <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-700">
+                                        Weight: {rx.weight_kg} kg
+                                      </span>
+                                    )}
+                                    {rx.temperature_f != null && (
+                                      <span className="rounded-md bg-amber-50 px-2 py-0.5 text-amber-700">
+                                        Temp: {rx.temperature_f}°F
+                                      </span>
+                                    )}
+                                    {rx.follow_up_date && (
+                                      <span className="rounded-md bg-sky-50 px-2 py-0.5 text-sky-700">
+                                        Follow-up: {rx.follow_up_date}
+                                      </span>
+                                    )}
+                                  </div>
+                                )}
                                 {rx.treatment_notes && (
                                   <p className="mt-1.5 flex items-start gap-1 text-[11px] text-amber-800">
                                     <Lock className="mt-0.5 h-3 w-3 shrink-0" />
@@ -952,6 +987,50 @@ export function DoctorDashboard({ user }: { user: SessionUser }) {
                     placeholder="Feeding advice, rest instructions, when to return..."
                     className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
                   />
+                </div>
+
+                <div className="sm:col-span-2 grid gap-4 rounded-xl border border-emerald-100 bg-emerald-50/40 p-4 sm:grid-cols-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700">
+                      Dog Weight (kg)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="0.1"
+                      max="150"
+                      value={weightKg}
+                      onChange={(e) => setWeightKg(e.target.value)}
+                      placeholder="e.g., 18.5"
+                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700">
+                      Temperature (°F)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="90"
+                      max="115"
+                      value={temperatureF}
+                      onChange={(e) => setTemperatureF(e.target.value)}
+                      placeholder="Normal: 100.5 – 102.5"
+                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700">
+                      Next Follow-up Date
+                    </label>
+                    <input
+                      type="date"
+                      value={followUpDate}
+                      onChange={(e) => setFollowUpDate(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
+                    />
+                  </div>
                 </div>
               </div>
 

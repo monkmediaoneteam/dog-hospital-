@@ -1639,8 +1639,8 @@ export default function HomePage() {
               <div className="group relative overflow-hidden rounded-3xl border border-emerald-200 bg-white shadow-md">
                 <img
                   src="/images/loving-dog-care.jpg"
-                  alt="Compassionate veterinarian and pet parent comforting a happy golden retriever at PawCare"
-                  className="h-64 w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-72"
+                  alt="Pet parent comforting a happy golden retriever at PawCare"
+                  className="h-64 w-full object-cover object-top transition-transform duration-500 group-hover:scale-105 sm:h-72"
                 />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-transparent p-5 text-white">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm">

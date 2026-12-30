@@ -87,7 +87,7 @@ export async function GET(req: NextRequest) {
      LEFT JOIN doctors d ON d.id = pr.doctor_id
      LEFT JOIN appointments a ON a.id = pr.appointment_id
      ${whereClause}
-     ORDER BY pr.created_at DESC`,
+     ORDER BY pr.created_at DESC, pr.id DESC`,
     params
   );
 

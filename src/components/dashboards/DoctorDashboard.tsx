@@ -112,6 +112,8 @@ export function DoctorDashboard({ user }: { user: SessionUser }) {
   const [editingAllergies, setEditingAllergies] = useState("");
 
   const [toast, setToast] = useState("");
+  const [savingPrescription, setSavingPrescription] = useState(false);
+  const [prescriptionSuccess, setPrescriptionSuccess] = useState("");
   const [callingReception, setCallingReception] = useState(false);
   const showToast = (msg: string) => {
     setToast(msg);
@@ -216,14 +218,27 @@ export function DoctorDashboard({ user }: { user: SessionUser }) {
     : [];
 
   const handleStatusChange = async (id: number, status: AppointmentStatus) => {
-    const res = await fetch(`/api/appointments/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status }),
-    });
-    if (res.ok) {
+    try {
+      const res = await fetch(`/api/appointments/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(data.error || "Failed to update appointment status.");
+        return;
+      }
+      setAppointments((prev) =>
+        prev.map((a) => (a.id === id ? { ...a, status } : a))
+      );
+      setSelectedApt((prev) =>
+        prev && prev.id === id ? { ...prev, status } : prev
+      );
       showToast(`Appointment marked as ${status.replace("_", " ")}.`);
       await loadData(true);
+    } catch {
+      showToast("Network error while updating appointment status.");
     }
   };
 
@@ -275,50 +290,60 @@ export function DoctorDashboard({ user }: { user: SessionUser }) {
 
   const handleSavePrescription = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedApt) return;
-
-    const res = await fetch("/api/prescriptions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        appointment_id: selectedApt.id,
-        pet_id: selectedApt.pet_id,
-        diagnosis,
-        treatment_notes: treatmentNotes,
-        client_guidance: clientGuidance,
-        weight_kg: weightKg ? Number(weightKg) : null,
-        temperature_f: temperatureF ? Number(temperatureF) : null,
-        follow_up_date: followUpDate || null,
-        is_visible_to_client: isVisibleToClient,
-        mark_completed: markCompleted,
-        medications,
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      showToast(data.error || "Failed to save prescription");
+    if (!selectedApt) {
+      showToast("Please select an appointment first.");
       return;
     }
 
-    setDiagnosis("");
-    setTreatmentNotes("");
-    setClientGuidance("");
-    setWeightKg("");
-    setTemperatureF("");
-    setFollowUpDate("");
-    setMedications([
-      {
-        medication_name: "",
-        dosage: "",
-        frequency: "",
-        duration: "",
-        instructions: "",
-      },
-    ]);
-    showToast(
-      "Prescription saved to database and synced with Client Dashboard."
-    );
-    await loadData(true);
+    setSavingPrescription(true);
+    setPrescriptionSuccess("");
+    try {
+      const res = await fetch("/api/prescriptions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          appointment_id: selectedApt.id,
+          pet_id: selectedApt.pet_id,
+          diagnosis,
+          treatment_notes: treatmentNotes,
+          client_guidance: clientGuidance,
+          weight_kg: weightKg ? Number(weightKg) : null,
+          temperature_f: temperatureF ? Number(temperatureF) : null,
+          follow_up_date: followUpDate || null,
+          is_visible_to_client: isVisibleToClient,
+          mark_completed: markCompleted,
+          medications,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(data.error || "Failed to save prescription");
+        return;
+      }
+
+      setDiagnosis("");
+      setTreatmentNotes("");
+      setClientGuidance("");
+      setWeightKg("");
+      setTemperatureF("");
+      setFollowUpDate("");
+      setMedications([
+        {
+          medication_name: "",
+          dosage: "",
+          frequency: "",
+          duration: "",
+          instructions: "",
+        },
+      ]);
+      const okMsg = `Prescription for ${selectedApt.pet_name} saved successfully & synced with Client Dashboard!`;
+      setPrescriptionSuccess(okMsg);
+      showToast(okMsg);
+      setTimeout(() => setPrescriptionSuccess(""), 6000);
+      await loadData(true);
+    } finally {
+      setSavingPrescription(false);
+    }
   };
 
   const handleReportFileUpload = async (file: File) => {
@@ -485,8 +510,8 @@ export function DoctorDashboard({ user }: { user: SessionUser }) {
       isRefreshing={refreshing}
     >
       {toast && (
-        <div className="mb-4 rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-xs font-semibold text-sky-800">
-          {toast}
+        <div className="fixed right-5 top-5 z-50 max-w-md rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 shadow-lg">
+          ✓ {toast}
         </div>
       )}
 
@@ -1144,6 +1169,12 @@ export function DoctorDashboard({ user }: { user: SessionUser }) {
                 </div>
               </div>
 
+              {prescriptionSuccess && (
+                <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800">
+                  ✓ {prescriptionSuccess}
+                </div>
+              )}
+
               <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4">
                 <div className="flex flex-wrap gap-4 text-xs text-slate-700">
                   <label className="flex items-center gap-2">
@@ -1166,9 +1197,10 @@ export function DoctorDashboard({ user }: { user: SessionUser }) {
 
                 <button
                   type="submit"
-                  className="rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-700"
+                  disabled={savingPrescription}
+                  className="rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-60"
                 >
-                  Save Prescription
+                  {savingPrescription ? "Saving..." : "Save Prescription"}
                 </button>
               </div>
             </form>

@@ -73,18 +73,20 @@ export async function PATCH(
   }
 
   if (session.role === "doctor") {
-    if (apt.doctor_id !== session.doctorId) {
+    if (apt.doctor_id !== null && apt.doctor_id !== session.doctorId) {
       return NextResponse.json(
-        { error: "Doctors can only update their assigned appointments" },
+        { error: "Doctors can only update their assigned or unassigned appointments" },
         { status: 403 }
       );
     }
     const res = await query(
       `UPDATE appointments
-       SET status = COALESCE($1, status), updated_at = NOW()
+       SET status = COALESCE($1, status),
+           doctor_id = COALESCE(doctor_id, $3),
+           updated_at = NOW()
        WHERE id = $2
        RETURNING *`,
-      [d.status ?? null, aptId]
+      [d.status ?? null, aptId, session.doctorId]
     );
     await touchSync();
     return NextResponse.json({ appointment: res.rows[0] });

@@ -1356,16 +1356,6 @@ export default function HomePage() {
                           {item.detail}
                         </p>
                       </div>
-
-                      <div className="shrink-0 sm:pt-1">
-                        <a
-                          href="/qr"
-                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-xs font-bold text-emerald-700 transition-all duration-200 group-hover:border-emerald-600 group-hover:bg-emerald-600 group-hover:text-white sm:w-auto"
-                        >
-                          <Calendar className="h-3.5 w-3.5" />
-                          Book Vaccination
-                        </a>
-                      </div>
                     </div>
                   </div>
                 </div>

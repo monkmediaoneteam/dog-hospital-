@@ -131,13 +131,11 @@ export function MedicalStoreDashboard({ user }: { user: SessionUser }) {
           )
         );
         if (status === "done") {
-          setViewTab("done");
           showToast(
-            `Successfully marked ${clientName ? `${clientName}'s ` : ""}prescription as Done and moved to Done History!`,
+            `Successfully marked ${clientName ? `${clientName}'s ` : ""}prescription as Done!`,
             "success"
           );
         } else {
-          setViewTab("pending");
           showToast("Moved back to Pending Queue.", "success");
         }
       } else {

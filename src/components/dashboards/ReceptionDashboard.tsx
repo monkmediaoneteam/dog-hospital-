@@ -180,7 +180,9 @@ export function ReceptionDashboard({ user }: { user: SessionUser }) {
     const pollInterval = setInterval(async () => {
       if (isAckingRef.current) return;
       try {
-        const res = await fetch("/api/reception-alerts", { cache: "no-store" });
+        const res = await fetch(`/api/reception-alerts?t=${Date.now()}`, {
+          cache: "no-store",
+        });
         if (!res.ok || isAckingRef.current) return;
         const data = await res.json();
         const latest = data.alerts?.[0];
@@ -200,7 +202,7 @@ export function ReceptionDashboard({ user }: { user: SessionUser }) {
       } catch {
         // ignore transient poll error
       }
-    }, 3000);
+    }, 2000);
 
     return () => {
       es.close();

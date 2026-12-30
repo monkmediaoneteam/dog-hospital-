@@ -30,7 +30,10 @@ export async function GET() {
      LIMIT 5`
   );
 
-  return NextResponse.json({ alerts: res.rows });
+  return NextResponse.json(
+    { alerts: res.rows },
+    { headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } }
+  );
 }
 
 const createAlertSchema = z.object({

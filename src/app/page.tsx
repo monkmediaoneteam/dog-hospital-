@@ -4,16 +4,19 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Activity,
+  AlertTriangle,
   ArrowRight,
   Award,
   Calendar,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Crown,
   Dog,
   Eye,
   EyeOff,
   HeartPulse,
+  HelpCircle,
   KeyRound,
   LogIn,
   MapPin,
@@ -29,6 +32,7 @@ import {
   Star,
   Stethoscope,
   Syringe,
+  Thermometer,
   UserCheck,
   UserPlus,
   X,
@@ -116,6 +120,105 @@ const SERVICES = [
       "Round-the-clock triage, oxygen therapy, IV fluid management, and temperature-controlled recovery wards.",
     icon: <Activity className="h-6 w-6 text-rose-600" />,
     tag: "24/7 Critical Care",
+  },
+];
+
+const VACCINATION_SCHEDULE = [
+  {
+    step: "01",
+    age: "6 Weeks",
+    title: "First Puppy Shield",
+    vaccines: "DHPPi (1st Dose) + Oral Deworming",
+    protects: "Distemper, Hepatitis, Parvovirus, Parainfluenza",
+    detail:
+      "First core immunity shot as maternal antibodies fade, paired with gentle puppy deworming syrup.",
+    badge: "Core Start",
+  },
+  {
+    step: "02",
+    age: "9 Weeks",
+    title: "Booster + Kennel Cough",
+    vaccines: "DHPPi-L (2nd Dose) + Kennel Cough",
+    protects: "Parvo, Leptospirosis & Bordetella (Respiratory)",
+    detail:
+      "Strengthens antibody levels and adds Leptospirosis & kennel cough protection before outdoor walks.",
+    badge: "Booster 1",
+  },
+  {
+    step: "03",
+    age: "12 Weeks",
+    title: "Core + Anti-Rabies",
+    vaccines: "DHPPi-L (3rd Dose) + Anti-Rabies (1st)",
+    protects: "Rabies & Complete 7-in-1 Viral Protection",
+    detail:
+      "Mandatory Anti-Rabies shot along with final core viral booster for strong puppy immunity.",
+    badge: "Rabies Shot",
+  },
+  {
+    step: "04",
+    age: "16 Weeks",
+    title: "Final Puppy Clearance",
+    vaccines: "Canine Corona / Rabies Booster + Deworming",
+    protects: "Canine Coronavirus & Long-Term Immunity",
+    detail:
+      "Completes the primary puppy series and unlocks your official signed PawCare Vaccination Booklet.",
+    badge: "Series Done",
+  },
+  {
+    step: "05",
+    age: "Annual Booster",
+    title: "Yearly Protection",
+    vaccines: "DHPPi-L + Anti-Rabies + Quarterly Deworming",
+    protects: "Year-Round Adult & Senior Dog Immunity",
+    detail:
+      "Once-a-year booster with full nose-to-tail checkup, weight check, and updated health certificate.",
+    badge: "Every Year",
+  },
+];
+
+const EMERGENCY_SIGNS = [
+  {
+    title: "Poison, Chocolate, Grapes or Human Meds",
+    desc: "Sudden drooling, tremors, or ingestion of toxic food/chemicals — every minute matters.",
+    tag: "Immediate Toxic Care",
+  },
+  {
+    title: "High Fever (> 103°F) or Severe Lethargy",
+    desc: "Hot ears/nose, shivering, refusing water, or extreme weakness for more than a few hours.",
+    tag: "Critical Triage",
+  },
+  {
+    title: "Parvo Signs: Repeated Vomiting & Bloody Stool",
+    desc: "Foul-smelling diarrhea, rapid dehydration, or continuous vomiting — especially in puppies.",
+    tag: "ICU Isolation",
+  },
+  {
+    title: "Road Accident, Bleeding or Breathing Trouble",
+    desc: "Limping, deep wounds, pale gums, choking, or labored open-mouth breathing.",
+    tag: "24/7 Trauma & O2",
+  },
+];
+
+const HOSPITAL_FAQS = [
+  {
+    q: "How does QR Direct Appointment work?",
+    a: "Simply scan the Quick QR code (or click 'Open QR Page') and choose 'Direct Appointment'. Fill in your dog's details and symptoms without creating a password — your booking syncs instantly to Reception and Dr. Dhruv Desai's console.",
+  },
+  {
+    q: "When will lab reports and prescriptions appear online?",
+    a: "In-house CBC, biochemistry, and X-ray results are uploaded directly by Dr. Dhruv Desai as soon as testing finishes (usually same-hour). Prescriptions appear in your Client Dashboard the moment your consultation is saved.",
+  },
+  {
+    q: "Do I need a prior appointment for a 24/7 emergency?",
+    a: "No! Our Canine Emergency & ICU desk is open 24/7. Walk straight in or call +91 98250 11223 while on the way so our trauma team and oxygen bay are ready for your dog.",
+  },
+  {
+    q: "How do I get my Unique Client ID (CL-XXXX)?",
+    a: "When you sign up online or register at Reception, the system automatically generates your Unique Client ID (e.g., CL-1001). You can use it anytime to log in and view your dog's weight/temp graphs, prescriptions, and reports.",
+  },
+  {
+    q: "Is there an in-house Medical Store for prescribed medicines?",
+    a: "Yes! Dhruv Medical Store is integrated directly with Dr. Dhruv Desai's console. As soon as your prescription is saved, the pharmacy prepares your medicines and updates the status to 'Dispensed' in your portal.",
   },
 ];
 
@@ -208,6 +311,7 @@ export default function HomePage() {
   const [showRegPassword, setShowRegPassword] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   // Membership & Pet Registration state
   const [regForm, setRegForm] = useState({
@@ -1185,6 +1289,111 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Puppy & Dog Vaccination Schedule Timeline */}
+      <section
+        id="vaccination-schedule"
+        className="border-t border-slate-200 bg-gradient-to-b from-emerald-50/50 via-white to-slate-50 py-16"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-800">
+              <Syringe className="h-3.5 w-3.5" />
+              Age-Wise Immunization Timeline
+            </span>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">
+              Puppy &amp; Dog Vaccination Schedule
+            </h2>
+            <p className="mt-2.5 text-sm text-slate-600">
+              Follow Dr. Dhruv Desai&apos;s recommended vaccination &amp; deworming timeline from
+              6 weeks to annual boosters. Hover over any stage for full details.
+            </p>
+          </div>
+
+          <div className="relative mt-12">
+            {/* Horizontal Timeline Connector (Desktop) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-10 right-10 top-8 hidden h-1 rounded-full bg-gradient-to-r from-emerald-200 via-emerald-400 to-teal-300 lg:block"
+            />
+
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+              {VACCINATION_SCHEDULE.map((item) => (
+                <div
+                  key={item.step}
+                  className="hover-card-lift group relative flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition-all duration-300 hover:border-emerald-400 hover:shadow-lg hover:shadow-emerald-900/5"
+                >
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="relative z-10 inline-flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-emerald-200 bg-emerald-50 text-xs font-extrabold text-emerald-700 transition-all duration-300 group-hover:scale-110 group-hover:border-emerald-600 group-hover:bg-emerald-600 group-hover:text-white">
+                        {item.step}
+                      </span>
+                      <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600 transition-colors group-hover:bg-emerald-50 group-hover:text-emerald-700">
+                        {item.badge}
+                      </span>
+                    </div>
+
+                    <div className="mt-4">
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-600">
+                        {item.age}
+                      </p>
+                      <h3 className="mt-1 text-base font-bold text-slate-900 transition-colors group-hover:text-emerald-800">
+                        {item.title}
+                      </h3>
+                    </div>
+
+                    <div className="mt-3 rounded-xl border border-emerald-100 bg-emerald-50/60 px-3 py-2 text-xs font-semibold text-emerald-900 transition-colors group-hover:bg-emerald-50">
+                      {item.vaccines}
+                    </div>
+
+                    <p className="mt-3 text-[11px] font-semibold text-slate-500">
+                      Protects against:{" "}
+                      <span className="font-medium text-slate-700">{item.protects}</span>
+                    </p>
+                    <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                      {item.detail}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 border-t border-slate-100 pt-3">
+                    <a
+                      href="/qr"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs font-bold text-emerald-700 transition-all duration-200 group-hover:border-emerald-600 group-hover:bg-emerald-600 group-hover:text-white"
+                    >
+                      <Calendar className="h-3.5 w-3.5" />
+                      Book Vaccination
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-2xl border border-emerald-200 bg-white px-6 py-4 shadow-xs sm:flex-row">
+            <div className="flex items-center gap-3 text-sm text-slate-700">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                <ShieldCheck className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="font-bold text-slate-900">
+                  Official Signed Vaccination Booklet Included
+                </p>
+                <p className="text-xs text-slate-500">
+                  Every vaccine dose is synced to your Client ID (`CL-XXXX`) with batch details &amp; next due date.
+                </p>
+              </div>
+            </div>
+            <a
+              href="/qr"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700"
+            >
+              <Syringe className="h-4 w-4" />
+              Book Vaccination Now
+              <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
+        </div>
+      </section>
+
       {/* Interactive Hospital Tour Video Section */}
       <section id="video" className="bg-slate-950 py-16 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -1431,6 +1640,142 @@ export default function HomePage() {
                   <Printer className="h-4 w-4" />
                   Print Review QR
                 </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 24/7 Emergency Symptoms & FAQ Section */}
+      <section
+        id="emergency-faq"
+        className="border-t border-slate-200 bg-gradient-to-b from-slate-50 via-white to-emerald-50/30 py-16"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
+            {/* Left: Loving Photo + 24/7 Emergency Symptoms */}
+            <div className="space-y-6 lg:col-span-6">
+              <div className="group relative overflow-hidden rounded-3xl border border-emerald-200 bg-white shadow-md">
+                <img
+                  src="/images/loving-dog-care.jpg"
+                  alt="Compassionate veterinarian and pet parent comforting a happy golden retriever at PawCare"
+                  className="h-64 w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-72"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-transparent p-5 text-white">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm">
+                    <HeartPulse className="h-3.5 w-3.5" />
+                    24/7 Canine Emergency &amp; ICU
+                  </span>
+                  <h2 className="mt-2 text-2xl font-extrabold tracking-tight">
+                    When to Rush to the Vet Immediately?
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-200">
+                    Loving, stress-free emergency care led by Dr. Dhruv Desai — walk in anytime, day or night.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                {EMERGENCY_SIGNS.map((sign) => (
+                  <div
+                    key={sign.title}
+                    className="hover-card-lift rounded-2xl border border-rose-100 bg-white p-4 shadow-xs transition-all hover:border-rose-300"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+                        <AlertTriangle className="h-4 w-4" />
+                      </span>
+                      <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[10px] font-bold text-rose-700">
+                        {sign.tag}
+                      </span>
+                    </div>
+                    <h3 className="mt-3 text-sm font-bold text-slate-900">
+                      {sign.title}
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                      {sign.desc}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-col justify-between gap-4 rounded-2xl border border-rose-200 bg-rose-50/70 p-5 sm:flex-row sm:items-center">
+                <div>
+                  <p className="text-sm font-extrabold text-rose-950">
+                    Need Urgent Help Right Now?
+                  </p>
+                  <p className="text-xs text-rose-800">
+                    Call our 24/7 Emergency Helpline before arriving so our ICU bay is ready.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2.5">
+                  <a
+                    href="tel:+919825011223"
+                    className="hover-btn-glow inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-rose-700"
+                  >
+                    <Phone className="h-3.5 w-3.5" />
+                    Call +91 98250 11223
+                  </a>
+                  <a
+                    href="/qr"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-300 bg-white px-4 py-2.5 text-xs font-bold text-rose-800 hover:bg-rose-100/60"
+                  >
+                    <Thermometer className="h-3.5 w-3.5" />
+                    Direct Visit
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Frequently Asked Questions (FAQ) */}
+            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:col-span-6">
+              <div className="border-b border-slate-100 pb-4">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-800">
+                  <HelpCircle className="h-3.5 w-3.5" />
+                  Pet Parent FAQ
+                </span>
+                <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-slate-900">
+                  Common Questions Answered
+                </h2>
+                <p className="mt-1 text-xs text-slate-500">
+                  Everything you need to know about QR Direct Appointments, online reports, and 24/7 care.
+                </p>
+              </div>
+
+              <div className="mt-5 space-y-3">
+                {HOSPITAL_FAQS.map((faq, idx) => {
+                  const isOpen = openFaqIndex === idx;
+                  return (
+                    <div
+                      key={faq.q}
+                      className={`rounded-2xl border transition-all duration-200 ${
+                        isOpen
+                          ? "border-emerald-300 bg-emerald-50/40 shadow-xs"
+                          : "border-slate-200 bg-white hover:border-emerald-200"
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                        className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left"
+                      >
+                        <span className="text-sm font-bold text-slate-900">
+                          {faq.q}
+                        </span>
+                        <ChevronDown
+                          className={`h-4 w-4 shrink-0 text-emerald-700 transition-transform duration-200 ${
+                            isOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
+                      {isOpen && (
+                        <div className="border-t border-emerald-100 px-4 pb-4 pt-2.5 text-xs leading-relaxed text-slate-600">
+                          {faq.a}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>

@@ -523,14 +523,6 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
                 </div>
               )}
 
-              {pets.map((pet) => (
-                <VitalsTrendChart
-                  key={`vitals-${pet.id}`}
-                  petName={pet.name}
-                  prescriptions={prescriptions.filter((rx) => rx.pet_id === pet.id)}
-                />
-              ))}
-
               {showAddPet && (
                 <form
                   onSubmit={handleAddPet}

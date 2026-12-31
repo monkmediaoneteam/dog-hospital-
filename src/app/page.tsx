@@ -1142,37 +1142,37 @@ export default function HomePage() {
             <div className="grid gap-4 sm:grid-cols-2 lg:col-span-6">
               <div className="hover-card-lift rounded-2xl border border-slate-200 bg-slate-50 p-5 hover:border-emerald-300 hover:bg-white">
                 <ShieldCheck className="h-8 w-8 text-emerald-600 transition-transform duration-300 group-hover:scale-110" />
-                <h3 className="mt-3 text-base font-bold text-slate-900">
+                <h3 className="mt-3 text-lg font-bold text-slate-900">
                   Sterile Surgical Suites
                 </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                   HEPA-filtered operating room with isoflurane gas anesthesia and continuous ECG/SpO2 monitoring.
                 </p>
               </div>
               <div className="hover-card-lift rounded-2xl border border-slate-200 bg-slate-50 p-5 hover:border-sky-300 hover:bg-white">
                 <Microscope className="h-8 w-8 text-sky-600" />
-                <h3 className="mt-3 text-base font-bold text-slate-900">
+                <h3 className="mt-3 text-lg font-bold text-slate-900">
                   Same-Hour Lab Results
                 </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                   On-site hematology, biochemistry, and digital X-ray uploaded straight to your account.
                 </p>
               </div>
               <div className="hover-card-lift rounded-2xl border border-slate-200 bg-slate-50 p-5 hover:border-rose-300 hover:bg-white">
                 <HeartPulse className="h-8 w-8 text-rose-600" />
-                <h3 className="mt-3 text-base font-bold text-slate-900">
+                <h3 className="mt-3 text-lg font-bold text-slate-900">
                   24/7 Canine ICU
                 </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                   Dedicated critical care nurses, oxygen cages, and post-operative pain management.
                 </p>
               </div>
               <div className="hover-card-lift rounded-2xl border border-slate-200 bg-slate-50 p-5 hover:border-amber-300 hover:bg-white">
                 <Crown className="h-8 w-8 text-amber-600" />
-                <h3 className="mt-3 text-base font-bold text-slate-900">
+                <h3 className="mt-3 text-lg font-bold text-slate-900">
                   Member Benefits
                 </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                   Annual wellness plans, priority slots, and multi-pet family profiles under one login.
                 </p>
               </div>
@@ -1261,7 +1261,7 @@ export default function HomePage() {
           <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
             Veterinary Services Under One Roof
           </h2>
-          <p className="mt-3 text-sm text-slate-600">
+          <p className="mt-3 text-base text-slate-600">
             From routine puppy vaccinations to complex orthopedic surgery and 24/7 ICU care.
           </p>
         </div>
@@ -1276,12 +1276,12 @@ export default function HomePage() {
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-50 transition-all duration-300 group-hover:scale-110 group-hover:bg-emerald-50">
                   {svc.icon}
                 </div>
-                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
                   {svc.tag}
                 </span>
               </div>
               <h3 className="mt-4 text-lg font-bold text-slate-900">{svc.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              <p className="mt-2 text-[15px] leading-relaxed text-slate-600">
                 {svc.description}
               </p>
             </div>
@@ -1303,7 +1303,7 @@ export default function HomePage() {
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">
               Puppy &amp; Dog Vaccination Schedule
             </h2>
-            <p className="mt-2.5 text-sm text-slate-600">
+            <p className="mt-2.5 text-base text-slate-600">
               Follow Dr. Dhruv Desai&apos;s recommended vaccination &amp; deworming timeline from
               6 weeks to annual boosters. Hover over any stage for full details.
             </p>
@@ -1344,15 +1344,15 @@ export default function HomePage() {
                           {item.title}
                         </h3>
 
-                        <div className="inline-block rounded-xl border border-emerald-100 bg-emerald-50/70 px-3.5 py-2 text-xs font-semibold text-emerald-900 transition-colors group-hover:bg-emerald-50">
+                        <div className="inline-block rounded-xl border border-emerald-100 bg-emerald-50/70 px-3.5 py-2 text-sm font-semibold text-emerald-900 transition-colors group-hover:bg-emerald-50">
                           {item.vaccines}
                         </div>
 
-                        <p className="text-xs font-semibold text-slate-500">
+                        <p className="text-sm font-semibold text-slate-500">
                           Protects against:{" "}
                           <span className="font-medium text-slate-700">{item.protects}</span>
                         </p>
-                        <p className="text-xs leading-relaxed text-slate-600">
+                        <p className="text-sm leading-relaxed text-slate-600">
                           {item.detail}
                         </p>
                       </div>
@@ -1409,14 +1409,14 @@ export default function HomePage() {
                     <Star key={i} className="h-4 w-4 fill-current" />
                   ))}
                 </div>
-                <p className="mt-4 text-sm leading-relaxed text-slate-700">
+                <p className="mt-4 text-[15px] leading-relaxed text-slate-700">
                   &ldquo;{t.quote}&rdquo;
                 </p>
               </div>
               <div className="mt-6 border-t border-slate-100 pt-4">
-                <p className="text-sm font-bold text-slate-900">{t.owner}</p>
-                <p className="text-xs text-slate-500">{t.pet}</p>
-                <span className="mt-2 inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                <p className="text-base font-bold text-slate-900">{t.owner}</p>
+                <p className="text-sm text-slate-500">{t.pet}</p>
+                <span className="mt-2 inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
                   {t.treatment}
                 </span>
               </div>
@@ -1460,8 +1460,8 @@ export default function HomePage() {
                 <p className="mt-2 text-2xl font-extrabold text-slate-900">
                   {tier.price}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">{tier.subtitle}</p>
-                <ul className="mt-4 space-y-2 text-xs text-slate-700">
+                <p className="mt-1 text-sm text-slate-500">{tier.subtitle}</p>
+                <ul className="mt-4 space-y-2.5 text-sm text-slate-700">
                   {tier.perks.map((perk) => (
                     <li key={perk} className="flex items-center gap-2">
                       <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
@@ -1660,10 +1660,10 @@ export default function HomePage() {
                         {sign.tag}
                       </span>
                     </div>
-                    <h3 className="mt-3 text-sm font-bold text-slate-900">
+                    <h3 className="mt-3 text-base font-bold text-slate-900">
                       {sign.title}
                     </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                       {sign.desc}
                     </p>
                   </div>
@@ -1708,7 +1708,7 @@ export default function HomePage() {
                 <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-slate-900">
                   Common Questions Answered
                 </h2>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1.5 text-sm text-slate-500">
                   Everything you need to know about QR Direct Appointments, online reports, and 24/7 care.
                 </p>
               </div>
@@ -1728,9 +1728,9 @@ export default function HomePage() {
                       <button
                         type="button"
                         onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                        className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left"
+                        className="flex w-full items-center justify-between gap-3 px-4 py-4 text-left"
                       >
-                        <span className="text-sm font-bold text-slate-900">
+                        <span className="text-[15px] font-bold text-slate-900">
                           {faq.q}
                         </span>
                         <ChevronDown
@@ -1740,7 +1740,7 @@ export default function HomePage() {
                         />
                       </button>
                       {isOpen && (
-                        <div className="border-t border-emerald-100 px-4 pb-4 pt-2.5 text-xs leading-relaxed text-slate-600">
+                        <div className="border-t border-emerald-100 px-4 pb-4 pt-3 text-sm leading-relaxed text-slate-600">
                           {faq.a}
                         </div>
                       )}
@@ -1761,18 +1761,18 @@ export default function HomePage() {
               <Dog className="h-6 w-6 text-emerald-400" />
               <span className="text-lg font-extrabold">PawCare Vet Hospital</span>
             </div>
-            <p className="mt-3 text-xs leading-relaxed">
+            <p className="mt-3 text-sm leading-relaxed">
               Dedicated canine specialty hospital led by Dr. Dhruv Desai. Synchronized
               with PostgreSQL (`dhruv_pet_hospital`) for real-time patient care.
             </p>
           </div>
-          <div className="text-xs space-y-2">
+          <div className="text-sm space-y-2">
             <p className="font-bold uppercase tracking-wider text-white">Location &amp; Hours</p>
             <p>14, Commerce Six Road, Navrangpura, Ahmedabad 380009</p>
             <p>OPD: Mon – Sun, 9:00 AM – 8:00 PM</p>
             <p className="text-emerald-400 font-semibold">Emergency &amp; ICU: Open 24/7</p>
           </div>
-          <div className="text-xs space-y-2">
+          <div className="text-sm space-y-2">
             <p className="font-bold uppercase tracking-wider text-white">Contact &amp; Credentials</p>
             <p>Helpline: +91 98250 11223</p>
             <p>Email: care@pawcare.vet</p>

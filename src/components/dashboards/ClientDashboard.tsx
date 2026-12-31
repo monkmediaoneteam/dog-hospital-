@@ -762,10 +762,10 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
                                 </button>
                               </div>
                             </div>
-                            <p className="text-sm font-medium text-slate-600">
+                            <p className="text-base font-medium text-slate-600">
                               {pet.breed}
                             </p>
-                            <div className="grid grid-cols-2 gap-2 pt-1 text-xs text-slate-600">
+                            <div className="grid grid-cols-2 gap-2 pt-1 text-sm text-slate-600">
                               <div>
                                 <span className="text-slate-400">Age:</span>{" "}
                                 <strong className="text-slate-800">
@@ -784,7 +784,7 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
                       </div>
                     </div>
 
-                    <div className="border-t border-slate-100 bg-slate-50/70 px-6 py-4 space-y-2 text-xs">
+                    <div className="border-t border-slate-100 bg-slate-50/70 px-6 py-4 space-y-2.5 text-sm">
                       <div className="flex items-start gap-2 text-slate-600">
                         <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
                         <span>
@@ -1052,7 +1052,7 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
                         <h3 className="mt-1 text-base font-bold text-slate-900">
                           {rx.diagnosis}
                         </h3>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-sm text-slate-500">
                           Prescribed by {rx.doctor_name} •{" "}
                           {new Date(rx.created_at).toLocaleDateString()}
                         </p>
@@ -1114,14 +1114,14 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
                             key={m.id || idx}
                             className="rounded-xl border border-slate-200 bg-slate-50 p-3"
                           >
-                            <p className="text-sm font-bold text-slate-900">
+                            <p className="text-base font-bold text-slate-900">
                               {m.medication_name}
                             </p>
-                            <p className="mt-0.5 text-xs text-slate-600">
+                            <p className="mt-0.5 text-sm text-slate-600">
                               {m.dosage} • {m.frequency} • {m.duration}
                             </p>
                             {m.instructions && (
-                              <p className="mt-1 text-[11px] text-slate-500">
+                              <p className="mt-1 text-xs text-slate-500">
                                 {m.instructions}
                               </p>
                             )}
@@ -1131,7 +1131,7 @@ export function ClientDashboard({ user }: { user: SessionUser }) {
                     </div>
 
                     {rx.client_guidance && (
-                      <div className="mt-4 rounded-xl bg-sky-50 px-4 py-3 text-xs text-sky-900">
+                      <div className="mt-4 rounded-xl bg-sky-50 px-4 py-3 text-sm text-sky-900">
                         <strong>Care Guidance:</strong> {rx.client_guidance}
                       </div>
                     )}

@@ -1688,11 +1688,11 @@ export default function HomePage() {
                     Call +91 98250 11223
                   </a>
                   <a
-                    href="/qr"
+                    href="/qr?emergency=1"
                     className="inline-flex items-center gap-1.5 rounded-xl border border-rose-300 bg-white px-4 py-2.5 text-xs font-bold text-rose-800 hover:bg-rose-100/60"
                   >
-                    <Thermometer className="h-3.5 w-3.5" />
-                    Direct Visit
+                    <AlertTriangle className="h-3.5 w-3.5 text-rose-600" />
+                    Emergency Visit
                   </a>
                 </div>
               </div>

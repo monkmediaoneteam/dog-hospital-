@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  AlertTriangle,
   ArrowLeft,
   CalendarCheck,
   CheckCircle2,
@@ -13,6 +14,7 @@ import {
 } from "lucide-react";
 
 const TIME_SLOTS = [
+  "🚨 Immediate (Emergency)",
   "09:30 AM",
   "10:30 AM",
   "11:30 AM",
@@ -38,6 +40,7 @@ export default function QrLandingPage() {
     reason: "",
     appointment_date: new Date().toISOString().slice(0, 10),
     appointment_time: "10:30 AM",
+    priority: "normal" as "normal" | "emergency",
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -49,7 +52,22 @@ export default function QrLandingPage() {
     doctorName: string;
     appointmentDate: string;
     appointmentTime: string;
+    priority?: "normal" | "emergency";
   } | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("emergency") === "1") {
+        setMode("direct");
+        setForm((prev) => ({
+          ...prev,
+          priority: "emergency",
+          appointment_time: "🚨 Immediate (Emergency)",
+        }));
+      }
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -108,14 +126,41 @@ export default function QrLandingPage() {
           </div>
 
           {success ? (
-            <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">
-              <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
-              <h2 className="mt-3 text-xl font-extrabold text-emerald-950">
-                Direct Appointment Confirmed!
+            <div
+              className={`mt-6 rounded-2xl border p-6 text-center ${
+                success.priority === "emergency"
+                  ? "border-rose-300 bg-rose-50"
+                  : "border-emerald-200 bg-emerald-50"
+              }`}
+            >
+              {success.priority === "emergency" ? (
+                <AlertTriangle className="mx-auto h-12 w-12 text-rose-600" />
+              ) : (
+                <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
+              )}
+              <h2
+                className={`mt-3 text-xl font-extrabold ${
+                  success.priority === "emergency"
+                    ? "text-rose-950"
+                    : "text-emerald-950"
+                }`}
+              >
+                {success.priority === "emergency"
+                  ? "🚨 Emergency Visit Registered!"
+                  : "Direct Appointment Confirmed!"}
               </h2>
-              <p className="mt-1 text-sm text-emerald-800">
-                Your appointment has been saved and synced with Reception and{" "}
-                <strong>{success.doctorName}</strong>.
+              <p
+                className={`mt-1 text-sm ${
+                  success.priority === "emergency"
+                    ? "text-rose-800"
+                    : "text-emerald-800"
+                }`}
+              >
+                {success.priority === "emergency"
+                  ? "Marked as EMERGENCY at the top of Reception & "
+                  : "Your appointment has been saved and synced with Reception and "}
+                <strong>{success.doctorName}</strong>
+                {success.priority === "emergency" ? "'s queue!" : "."}
               </p>
               {success.isExistingClient && (
                 <p className="mt-2 inline-block rounded-full bg-white px-3 py-1 text-xs font-semibold text-emerald-700 shadow-xs">
@@ -237,10 +282,26 @@ export default function QrLandingPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+              {form.priority === "emergency" && (
+                <div className="flex items-start gap-3 rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3 text-rose-900">
+                  <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
+                  <div className="text-xs">
+                    <p className="text-sm font-extrabold text-rose-950">
+                      🚨 24/7 Emergency Priority Visit
+                    </p>
+                    <p className="mt-0.5 text-rose-800">
+                      This patient will be flagged as <strong>EMERGENCY</strong> at the top of both Reception &amp; Doctor queues immediately.
+                    </p>
+                  </div>
+                </div>
+              )}
+
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-base font-extrabold text-slate-900">
-                    Direct Appointment Booking
+                    {form.priority === "emergency"
+                      ? "Emergency Visit Registration"
+                      : "Direct Appointment Booking"}
                   </h2>
                   <p className="text-xs text-slate-500">
                     No password required • Syncs directly to Reception &amp; Dr. Dhruv Desai
@@ -253,6 +314,51 @@ export default function QrLandingPage() {
                 >
                   ← Back
                 </button>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Visit Urgency
+                </label>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm((prev) => ({
+                        ...prev,
+                        priority: "normal",
+                        appointment_time:
+                          prev.appointment_time === "🚨 Immediate (Emergency)"
+                            ? "10:30 AM"
+                            : prev.appointment_time,
+                      }))
+                    }
+                    className={`rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                      form.priority === "normal"
+                        ? "border-emerald-600 bg-emerald-50 text-emerald-800"
+                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                    }`}
+                  >
+                    Normal Visit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm((prev) => ({
+                        ...prev,
+                        priority: "emergency",
+                        appointment_time: "🚨 Immediate (Emergency)",
+                      }))
+                    }
+                    className={`rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                      form.priority === "emergency"
+                        ? "border-rose-600 bg-rose-600 text-white shadow-xs"
+                        : "border-rose-200 bg-rose-50/50 text-rose-700 hover:bg-rose-50"
+                    }`}
+                  >
+                    🚨 Emergency Visit
+                  </button>
+                </div>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">

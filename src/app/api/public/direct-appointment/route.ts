@@ -21,6 +21,7 @@ const directAppointmentSchema = z.object({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Valid YYYY-MM-DD date required"),
   appointment_time: z.string().trim().min(2, "Time slot is required"),
+  priority: z.enum(["normal", "emergency"]).optional().default("normal"),
 });
 
 export async function POST(req: NextRequest) {
@@ -162,9 +163,14 @@ export async function POST(req: NextRequest) {
       );
       const appointmentCode = `APT-${aptSeqRes.rows[0]?.next_num || 1001}`;
 
+      const isEmergency = d.priority === "emergency";
+      const receptionNote = isEmergency
+        ? "🚨 Emergency Visit via Website (Priority Triage)"
+        : "Direct Appointment via QR Code (Manually)";
+
       await dbClient.query(
         `INSERT INTO appointments (appointment_code, client_id, pet_id, doctor_id, appointment_date, appointment_time, reason, priority, status, reception_notes, created_by_role)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, 'normal', 'scheduled', 'Direct Appointment via QR Code (Manually)', 'manually')`,
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'scheduled', $9, 'manually')`,
         [
           appointmentCode,
           clientId,
@@ -173,6 +179,8 @@ export async function POST(req: NextRequest) {
           d.appointment_date,
           d.appointment_time,
           d.reason,
+          d.priority,
+          receptionNote,
         ]
       );
 
@@ -188,6 +196,7 @@ export async function POST(req: NextRequest) {
           doctorName,
           appointmentDate: d.appointment_date,
           appointmentTime: d.appointment_time,
+          priority: d.priority,
         },
         { status: 201 }
       );
